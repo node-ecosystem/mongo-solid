@@ -1,5 +1,4 @@
-import { type Component, For, Show } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { type Component, For, Show, type StoreSetter } from 'solid-js'
 
 import DeleteDialog from '@/components/common/DeleteDialog'
 import apiCall from '@/components/common/functions/apiCall'
@@ -8,7 +7,7 @@ import CreateDatabase from './CreateDatabase'
 
 const ShowDatabases: Component<{
   data: DataIndex
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   return (
     <div class="my-2 rounded-box border border-base-300">

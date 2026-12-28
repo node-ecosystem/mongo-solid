@@ -7,10 +7,7 @@ import ShowCollections from './ShowCollections'
 const DatabasePage: Component<DataDB> = () => {
   const [data, setData] = useData<DataDB>()
 
-  let url
-  if (!data.options.noExport) {
-    url = useUrl()
-  }
+  const url = useUrl()
 
   return (
     <div class="p-1">
@@ -18,7 +15,7 @@ const DatabasePage: Component<DataDB> = () => {
 
       <div class="divider m-1.5" />
 
-      <ShowCollections query={url ? Object.fromEntries(new URLSearchParams(url().search)) as QueryParameter : undefined} data={data} setData={setData} />
+      <ShowCollections query={data.options.noExport ? undefined : Object.fromEntries(new URLSearchParams(url().search)) as QueryParameter} data={data} setData={setData} />
 
       {/* TODO GridFS Buckets grids.length && settings.gridFSEnabled */}
 

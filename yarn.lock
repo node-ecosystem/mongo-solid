@@ -5,6 +5,16 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
+"@ampproject/remapping@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "@ampproject/remapping@npm:2.3.0"
+  dependencies:
+    "@jridgewell/gen-mapping": "npm:^0.3.5"
+    "@jridgewell/trace-mapping": "npm:^0.3.24"
+  checksum: 10c0/81d63cca5443e0f0c72ae18b544cc28c7c0ec2cea46e7cb888bb0e0f411a1191d0d6b7af798d54e30777d8d1488b2ec0732aac2be342d3d7d3ffd271c6f489ed
+  languageName: node
+  linkType: hard
+
 "@apideck/better-ajv-errors@npm:^0.3.1":
   version: 0.3.7
   resolution: "@apideck/better-ajv-errors@npm:0.3.7"
@@ -44,7 +54,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/core@npm:^7.23.3, @babel/core@npm:^7.24.4":
+"@babel/core@npm:^7.24.4":
   version: 7.29.7
   resolution: "@babel/core@npm:7.29.7"
   dependencies:
@@ -67,7 +77,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/generator@npm:^7.23.6, @babel/generator@npm:^7.29.7, @babel/generator@npm:^7.29.8":
+"@babel/generator@npm:^7.29.7, @babel/generator@npm:^7.29.8":
   version: 7.29.8
   resolution: "@babel/generator@npm:7.29.8"
   dependencies:
@@ -164,16 +174,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/helper-module-imports@npm:7.18.6":
-  version: 7.18.6
-  resolution: "@babel/helper-module-imports@npm:7.18.6"
-  dependencies:
-    "@babel/types": "npm:^7.18.6"
-  checksum: 10c0/a92e28fc4b5dbb0d0afd4a313efc0cf5b26ce1adc0c01fc22724c997789ac7d7f4f30bc9143d94a6ba8b0a035933cf63a727a365ce1c57dbca0935f48de96244
-  languageName: node
-  linkType: hard
-
-"@babel/helper-module-imports@npm:^7.18.6, @babel/helper-module-imports@npm:^7.22.15, @babel/helper-module-imports@npm:^7.29.7":
+"@babel/helper-module-imports@npm:^7.18.6, @babel/helper-module-imports@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/helper-module-imports@npm:7.29.7"
   dependencies:
@@ -290,7 +291,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/parser@npm:^7.1.0, @babel/parser@npm:^7.20.7, @babel/parser@npm:^7.29.7, @babel/parser@npm:^7.29.8":
+"@babel/parser@npm:^7.29.7, @babel/parser@npm:^7.29.8":
   version: 7.29.8
   resolution: "@babel/parser@npm:7.29.8"
   dependencies:
@@ -400,17 +401,6 @@ __metadata:
   peerDependencies:
     "@babel/core": ^7.0.0-0
   checksum: 10c0/b9a47e869d8c06676297069895ae34e2bd244ec4c3bdf15002f1e69aed32eef0361044af22a43f271b8de5e23a40534fe6a74a63e7ab98e3d60a74b322444b49
-  languageName: node
-  linkType: hard
-
-"@babel/plugin-syntax-jsx@npm:^7.18.6":
-  version: 7.29.7
-  resolution: "@babel/plugin-syntax-jsx@npm:7.29.7"
-  dependencies:
-    "@babel/helper-plugin-utils": "npm:^7.29.7"
-  peerDependencies:
-    "@babel/core": ^7.0.0-0
-  checksum: 10c0/1736000de183538ba8eef34520105508860e48b0c763254ba9158af5e814ed8bbceeedbb4281fbda33de787ae5b3870e92f60c6ae7131e7d322e451d57387896
   languageName: node
   linkType: hard
 
@@ -1154,7 +1144,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/types@npm:^7.0.0, @babel/types@npm:^7.18.6, @babel/types@npm:^7.20.7, @babel/types@npm:^7.23.6, @babel/types@npm:^7.28.2, @babel/types@npm:^7.29.7, @babel/types@npm:^7.29.8, @babel/types@npm:^7.4.4":
+"@babel/types@npm:^7.29.7, @babel/types@npm:^7.29.8, @babel/types@npm:^7.4.4":
   version: 7.29.8
   resolution: "@babel/types@npm:7.29.8"
   dependencies:
@@ -1186,7 +1176,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/core@npm:^1.11.3":
+"@emnapi/core@npm:1.11.3, @emnapi/core@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/core@npm:1.11.3"
   dependencies:
@@ -1196,7 +1186,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/runtime@npm:^1.11.3":
+"@emnapi/runtime@npm:1.11.3, @emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
   dependencies:
@@ -1450,7 +1440,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@napi-rs/wasm-runtime@npm:^1.2.2":
+"@napi-rs/wasm-runtime@npm:^1.1.6, @napi-rs/wasm-runtime@npm:^1.2.2":
   version: 1.3.1
   resolution: "@napi-rs/wasm-runtime@npm:1.3.1"
   dependencies:
@@ -1890,23 +1880,148 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@solid-primitives/pagination@npm:^0.5.2":
-  version: 0.5.2
-  resolution: "@solid-primitives/pagination@npm:0.5.2"
+"@solid-primitives/pagination@npm:^1.1.2":
+  version: 1.1.2
+  resolution: "@solid-primitives/pagination@npm:1.1.2"
   dependencies:
-    "@solid-primitives/utils": "npm:^6.4.1"
+    "@solid-primitives/utils": "npm:^7.1.1"
   peerDependencies:
-    solid-js: ^1.6.12
-  checksum: 10c0/40f5640bf63ca3f9309f3ef89a82f750fd2f0707bceb6b960b2b5a3b6e7e368ca948ba809e36ddee009ea39a4c483f9648d290546cc4eaff40925208c5833b53
+    "@solidjs/web": ^2.0.0
+    solid-js: ^2.0.0
+  checksum: 10c0/02874999e67a737a12f5e82adb301d9982541106ab731ce7b91086884dc574cc46a1ab1633a5abdf2ebd6c26f64ddc42b873548bde5824ec96e96aa6ca3176f5
   languageName: node
   linkType: hard
 
-"@solid-primitives/utils@npm:^6.4.1":
-  version: 6.4.1
-  resolution: "@solid-primitives/utils@npm:6.4.1"
+"@solid-primitives/utils@npm:^7.1.1":
+  version: 7.1.3
+  resolution: "@solid-primitives/utils@npm:7.1.3"
   peerDependencies:
-    solid-js: ^1.6.12
-  checksum: 10c0/fe4bf370d47ef105513da5a6e165fb82da2265823bfa6300c85b4e60581383aa3fcbeb8e3e21cabe8ef60beadb3e8ce0c4e2de5151d483681b2646078a36d3fd
+    "@solidjs/web": ^2.0.0
+    solid-js: ^2.0.0
+  checksum: 10c0/5b941c6b4e469291e79449e0fbcf7bc9d2a5ff809823826a89c584d1009d5a5a1bc98c288274b5e44ba5bb8f2b70c2af532a8ae6ce773da0c8fea1ca38855fc1
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-darwin-arm64@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-darwin-arm64@npm:2.0.5"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-darwin-x64@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-darwin-x64@npm:2.0.5"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-linux-arm64-gnu@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-linux-arm64-gnu@npm:2.0.5"
+  conditions: os=linux & cpu=arm64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-linux-x64-gnu@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-linux-x64-gnu@npm:2.0.5"
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-wasm32-wasi@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-wasm32-wasi@npm:2.0.5"
+  dependencies:
+    "@emnapi/core": "npm:1.11.3"
+    "@emnapi/runtime": "npm:1.11.3"
+    "@napi-rs/wasm-runtime": "npm:^1.1.6"
+  checksum: 10c0/0a52c4c546728c8b12ce37b41417ece9105ba58823db817ce2d346b3364a6906445f6529ef924ab4aea9a32bb039e08c17a480a3060ddc2fce130e15aa7604f4
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-win32-x64-msvc@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-win32-x64-msvc@npm:2.0.5"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler@npm:^2.0.0":
+  version: 2.0.5
+  resolution: "@solidjs/compiler@npm:2.0.5"
+  dependencies:
+    "@solidjs/compiler-darwin-arm64": "npm:2.0.5"
+    "@solidjs/compiler-darwin-x64": "npm:2.0.5"
+    "@solidjs/compiler-linux-arm64-gnu": "npm:2.0.5"
+    "@solidjs/compiler-linux-x64-gnu": "npm:2.0.5"
+    "@solidjs/compiler-wasm32-wasi": "npm:2.0.5"
+    "@solidjs/compiler-win32-x64-msvc": "npm:2.0.5"
+  dependenciesMeta:
+    "@solidjs/compiler-darwin-arm64":
+      optional: true
+    "@solidjs/compiler-darwin-x64":
+      optional: true
+    "@solidjs/compiler-linux-arm64-gnu":
+      optional: true
+    "@solidjs/compiler-linux-x64-gnu":
+      optional: true
+    "@solidjs/compiler-wasm32-wasi":
+      optional: true
+    "@solidjs/compiler-win32-x64-msvc":
+      optional: true
+  checksum: 10c0/4aa8cb25e062f7d114784a4c98f3a831606bef4f1789f22987012bc22fe29f581a04b98d2c437526d610cd7fcb53148c3e6b88b7be4d7994a6206e2161ae3255
+  languageName: node
+  linkType: hard
+
+"@solidjs/signals@npm:^2.0.6":
+  version: 2.0.6
+  resolution: "@solidjs/signals@npm:2.0.6"
+  checksum: 10c0/7f4cfdcb58d965e08d3537dabfc5e730727c5fbc15db73c618c914fc9c52adb3bd61d50750b6734742133f9587d1a5450eacb53826d2410857dfe66f20ff4010
+  languageName: node
+  linkType: hard
+
+"@solidjs/vite-plugin@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "@solidjs/vite-plugin@npm:3.0.1"
+  dependencies:
+    "@ampproject/remapping": "npm:^2.3.0"
+    "@solidjs/compiler": "npm:^2.0.0"
+    magic-string: "npm:^0.30.21"
+    merge-anything: "npm:^5.1.7"
+    vitefu: "npm:^1.0.4"
+  peerDependencies:
+    "@babel/core": ^7.23.3 || ^8.0.0
+    "@solidjs/babel-plugin": ^2.0.0
+    "@solidjs/start-devtools": ^1.0.0-next.2
+    "@solidjs/web": ^2.0.0
+    "@testing-library/jest-dom": ^5.16.6 || ^5.17.0 || ^6.0.0 || ^7.0.0
+    solid-js: ^2.0.0
+    vite: ^8.0.0 || ^9.0.0
+  peerDependenciesMeta:
+    "@babel/core":
+      optional: true
+    "@solidjs/babel-plugin":
+      optional: true
+    "@solidjs/start-devtools":
+      optional: true
+    "@testing-library/jest-dom":
+      optional: true
+  checksum: 10c0/568711f14bcbbc4b3b1cb2d3504fb2a5e6985da5439c54962ba8ab244837fde7ffc414c8907b04bf046cce553268e2e02c8ee2ed554598cb1f53a54f09d39c12
+  languageName: node
+  linkType: hard
+
+"@solidjs/web@npm:^2.0.6":
+  version: 2.0.6
+  resolution: "@solidjs/web@npm:2.0.6"
+  dependencies:
+    csstype: "npm:^3.1.0"
+    seroval: "npm:^1.8.0"
+    seroval-plugins: "npm:^1.8.0"
+  peerDependencies:
+    solid-js: ^2.0.6
+  checksum: 10c0/d3586e8489615ff5f5d3a3d2e1dab3bcbfdb7a9ed2a4cfade0fe71fbc4cdb1d42084ce001bbe79e53830804de3fa09dee6514c3661310b3fc9fdbb47a8f1e01c
   languageName: node
   linkType: hard
 
@@ -2115,47 +2230,6 @@ __metadata:
   version: 0.11.3
   resolution: "@tybys/wasm-util@npm:0.11.3"
   checksum: 10c0/a77bfa7ff37cf1473e985a7a5dbcbeb589eff26fa8fa2b51b171831b392016858ea8091e147d65f3e0c18f187a287648abbf1a1ad375fbc05c169c24f62ea9d7
-  languageName: node
-  linkType: hard
-
-"@types/babel__core@npm:^7.20.4":
-  version: 7.20.5
-  resolution: "@types/babel__core@npm:7.20.5"
-  dependencies:
-    "@babel/parser": "npm:^7.20.7"
-    "@babel/types": "npm:^7.20.7"
-    "@types/babel__generator": "npm:*"
-    "@types/babel__template": "npm:*"
-    "@types/babel__traverse": "npm:*"
-  checksum: 10c0/bdee3bb69951e833a4b811b8ee9356b69a61ed5b7a23e1a081ec9249769117fa83aaaf023bb06562a038eb5845155ff663e2d5c75dd95c1d5ccc91db012868ff
-  languageName: node
-  linkType: hard
-
-"@types/babel__generator@npm:*":
-  version: 7.27.0
-  resolution: "@types/babel__generator@npm:7.27.0"
-  dependencies:
-    "@babel/types": "npm:^7.0.0"
-  checksum: 10c0/9f9e959a8792df208a9d048092fda7e1858bddc95c6314857a8211a99e20e6830bdeb572e3587ae8be5429e37f2a96fcf222a9f53ad232f5537764c9e13a2bbd
-  languageName: node
-  linkType: hard
-
-"@types/babel__template@npm:*":
-  version: 7.4.4
-  resolution: "@types/babel__template@npm:7.4.4"
-  dependencies:
-    "@babel/parser": "npm:^7.1.0"
-    "@babel/types": "npm:^7.0.0"
-  checksum: 10c0/cc84f6c6ab1eab1427e90dd2b76ccee65ce940b778a9a67be2c8c39e1994e6f5bbc8efa309f6cea8dc6754994524cd4d2896558df76d92e7a1f46ecffee7112b
-  languageName: node
-  linkType: hard
-
-"@types/babel__traverse@npm:*":
-  version: 7.28.0
-  resolution: "@types/babel__traverse@npm:7.28.0"
-  dependencies:
-    "@babel/types": "npm:^7.28.2"
-  checksum: 10c0/b52d7d4e8fc6a9018fe7361c4062c1c190f5778cf2466817cb9ed19d69fbbb54f9a85ffedeb748ed8062d2cf7d4cc088ee739848f47c57740de1c48cbf0d0994
   languageName: node
   linkType: hard
 
@@ -2672,21 +2746,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"babel-plugin-jsx-dom-expressions@npm:^0.40.6":
-  version: 0.40.7
-  resolution: "babel-plugin-jsx-dom-expressions@npm:0.40.7"
-  dependencies:
-    "@babel/helper-module-imports": "npm:7.18.6"
-    "@babel/plugin-syntax-jsx": "npm:^7.18.6"
-    "@babel/types": "npm:^7.20.7"
-    html-entities: "npm:2.3.3"
-    parse5: "npm:^7.1.2"
-  peerDependencies:
-    "@babel/core": ^7.20.12
-  checksum: 10c0/9e1ad7f03893e5486692533e03cfb2e36c6c1e0ff30be11015db03794530eaec8c3e5ff3534bf096ebfec711153d106b96cc93bd926228064fbc8b8142b59591
-  languageName: node
-  linkType: hard
-
 "babel-plugin-polyfill-corejs2@npm:^0.4.15":
   version: 0.4.17
   resolution: "babel-plugin-polyfill-corejs2@npm:0.4.17"
@@ -2720,21 +2779,6 @@ __metadata:
   peerDependencies:
     "@babel/core": ^7.4.0 || ^8.0.0-0 <8.0.0
   checksum: 10c0/7c8b2497c29fa880e0acdc8e7b93e29b81b154179b83beb0476eb2c4e7a78b6b42fc35c2554ca250c9bd6d39941eaf75416254b8592ce50979f9a12e1d51c049
-  languageName: node
-  linkType: hard
-
-"babel-preset-solid@npm:^1.8.4":
-  version: 1.9.12
-  resolution: "babel-preset-solid@npm:1.9.12"
-  dependencies:
-    babel-plugin-jsx-dom-expressions: "npm:^0.40.6"
-  peerDependencies:
-    "@babel/core": ^7.0.0
-    solid-js: ^1.9.12
-  peerDependenciesMeta:
-    solid-js:
-      optional: true
-  checksum: 10c0/568dfb814dc89dc1c4f751b91c6867c9a64346434b9e96e1281568cd9b87cfe44495ecc45d9116d0bc9d68d4420a0767707b23b76a7fc65f919e6d8b265d6e1d
   languageName: node
   linkType: hard
 
@@ -3070,9 +3114,9 @@ __metadata:
   linkType: hard
 
 "csstype@npm:^3.1.0":
-  version: 3.2.3
-  resolution: "csstype@npm:3.2.3"
-  checksum: 10c0/cd29c51e70fa822f1cecd8641a1445bed7063697469d35633b516e60fe8c1bde04b08f6c5b6022136bb669b64c63d4173af54864510fbb4ee23281801841a3ce
+  version: 3.2.4
+  resolution: "csstype@npm:3.2.4"
+  checksum: 10c0/29568f520e1e47b2e6e88e2cffe3b5369f08c1245c73e69595623cafb38816bd353387e0d665ce4330cfe2c9244f2a4671abe761cbd0b535bc27fab12b6b8a25
   languageName: node
   linkType: hard
 
@@ -4136,13 +4180,6 @@ __metadata:
   version: 1.2.0
   resolution: "hpagent@npm:1.2.0"
   checksum: 10c0/505ef42e5e067dba701ea21e7df9fa73f6f5080e59d53680829827d34cd7040f1ecf7c3c8391abe9df4eb4682ef4a4321608836b5b70a61b88c1b3a03d77510b
-  languageName: node
-  linkType: hard
-
-"html-entities@npm:2.3.3":
-  version: 2.3.3
-  resolution: "html-entities@npm:2.3.3"
-  checksum: 10c0/a76cbdbb276d9499dc7ef800d23f3964254e659f04db51c8d1ff6abfe21992c69b7217ecfd6e3c16ff0aa027ba4261d77f0dba71f55639c16a325bbdf69c535d
   languageName: node
   linkType: hard
 
@@ -5264,7 +5301,9 @@ __metadata:
   resolution: "mongo-solid@workspace:."
   dependencies:
     "@hono/node-server": "npm:^2.2.0"
-    "@solid-primitives/pagination": "npm:^0.5.2"
+    "@solid-primitives/pagination": "npm:^1.1.2"
+    "@solidjs/vite-plugin": "npm:^3.0.1"
+    "@solidjs/web": "npm:^2.0.6"
     "@speed-highlight/core": "npm:^2.2.6"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@types/node": "npm:^26.6.12"
@@ -5278,15 +5317,14 @@ __metadata:
     hono: "npm:^4.13.13"
     mongodb: "npm:^7.7.0"
     mongodb-query-parser-esm: "npm:^4.7.9"
-    solid-js: "npm:^1.9.17"
+    solid-js: "npm:^2.0.6"
     tailwindcss: "npm:^4.3.3"
     typescript: "npm:^6.0.3"
     typescript-eslint: "npm:^8.79.0"
     vike-lite: "npm:^1.22.0"
-    vike-lite-solid: "npm:^1.11.3"
+    vike-lite-solid: "npm:^2.1.0"
     vite: "npm:^8.4.6"
     vite-plugin-pwa: "npm:^2.0.0"
-    vite-plugin-solid: "npm:^2.11.14"
   languageName: unknown
   linkType: soft
 
@@ -5532,7 +5570,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"parse5@npm:^7.1.2, parse5@npm:^7.3.0":
+"parse5@npm:^7.3.0":
   version: 7.3.0
   resolution: "parse5@npm:7.3.0"
   dependencies:
@@ -6131,19 +6169,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"seroval-plugins@npm:~1.6.8":
-  version: 1.6.12
-  resolution: "seroval-plugins@npm:1.6.12"
+"seroval-plugins@npm:^1.8.0":
+  version: 1.9.4
+  resolution: "seroval-plugins@npm:1.9.4"
   peerDependencies:
-    seroval: ^1.0
-  checksum: 10c0/f51ab035070ca9886c38138b05669c5178cffe84d1cb2234d8e73a28026416ca55da9d36177b811d0557091d655881c44a7e4bea9074064a1c11ee3c7d32d2bd
+    seroval: ^1.8.0
+  checksum: 10c0/3beb33506eb73289d145221d3bf999f01ed25ec451c8b6b35e8b5055532bfb12f94c6355cd261ad1610fe4b85b59d8ae171aaa4e11bbcd97407d560194b2fd63
   languageName: node
   linkType: hard
 
-"seroval@npm:~1.6.8":
-  version: 1.6.12
-  resolution: "seroval@npm:1.6.12"
-  checksum: 10c0/f13160fe35803d3b12fb9bc161a06deee1e5b91b2773de9ea5cec5001de4f77a3c89b25f163f2f8577f9c9eadfe6ec9ada13eaa2debdf0205553cc8cb059083c
+"seroval@npm:^1.8.0":
+  version: 1.9.11
+  resolution: "seroval@npm:1.9.11"
+  checksum: 10c0/6343c9e9d0ef1c5ac58216a3a400f17b2646a9cc058246feb19b16b223f1b319d495f1abdcb05e9929c8e5c8b479ebd7d8729a5d24d12aa611a3ce4fd9dc8ba2
   languageName: node
   linkType: hard
 
@@ -6273,27 +6311,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"solid-js@npm:^1.9.17":
-  version: 1.9.17
-  resolution: "solid-js@npm:1.9.17"
+"solid-js@npm:^2.0.6":
+  version: 2.0.6
+  resolution: "solid-js@npm:2.0.6"
   dependencies:
-    csstype: "npm:^3.1.0"
-    seroval: "npm:~1.6.8"
-    seroval-plugins: "npm:~1.6.8"
-  checksum: 10c0/a41b5b8577dd30e70d9448efbe84a393fce43df00ffa258f4c1133d7e6cfe90a0d5a6ff677e204f588638a08955b47f2dfca388d6201c3c81e281ac6f9552145
-  languageName: node
-  linkType: hard
-
-"solid-refresh@npm:^0.6.3":
-  version: 0.6.3
-  resolution: "solid-refresh@npm:0.6.3"
-  dependencies:
-    "@babel/generator": "npm:^7.23.6"
-    "@babel/helper-module-imports": "npm:^7.22.15"
-    "@babel/types": "npm:^7.23.6"
-  peerDependencies:
-    solid-js: ^1.3
-  checksum: 10c0/04f474704fe60e28835ece852bb6a5ce60106d1d360c2d9ed0f5740751b60672705591b5ae57a35202fd6c13c8cf4eb0e17897e954317e204c2e2bda46b8bb17
+    "@solidjs/signals": "npm:^2.0.6"
+    seroval: "npm:^1.8.0"
+    seroval-plugins: "npm:^1.8.0"
+  checksum: 10c0/d0c5e570c9eba4bbafbb3e8dc302961e66ca6046ea3269d6d8fd33aa53367cd033eeffd49fec4ba1ffd96cc39d2102a87046c6e1191b3d864e5ba98b223635c4
   languageName: node
   linkType: hard
 
@@ -6841,15 +6866,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vike-lite-solid@npm:^1.11.3":
-  version: 1.11.3
-  resolution: "vike-lite-solid@npm:1.11.3"
+"vike-lite-solid@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "vike-lite-solid@npm:2.1.0"
   peerDependencies:
-    solid-js: ">=1"
+    "@solidjs/vite-plugin": ">=3"
+    "@solidjs/web": ">=2"
+    solid-js: ">=2"
     vike-lite: "*"
     vite: ">=8"
-    vite-plugin-solid: ">=2"
-  checksum: 10c0/d40681fa4c22aea9f258e511cfb25654be43713254659f3506ac7d33cbb5fd2f13c51697006875f62c392c241b721250d2f2e9d8e15b599d7e8222a931a64c20
+  checksum: 10c0/273e6770c8ae77ef0f8e245e55e7501ff9f1265e24ebc02578df3e0981689058ddb5375e1eadcb2a36fe18bd77e046f69518cf3ef5e2614cbeec1d500dcc8007
   languageName: node
   linkType: hard
 
@@ -6880,27 +6906,6 @@ __metadata:
     "@vite-pwa/assets-generator":
       optional: true
   checksum: 10c0/2c4b0d455eb1b7823c0caa484beb3315e87a76d95f7ea44c58500af641606af14d98b814972b104b95869897fe903375f3c295cec9eafb5ef8c293ceab3ed575
-  languageName: node
-  linkType: hard
-
-"vite-plugin-solid@npm:^2.11.14":
-  version: 2.11.14
-  resolution: "vite-plugin-solid@npm:2.11.14"
-  dependencies:
-    "@babel/core": "npm:^7.23.3"
-    "@types/babel__core": "npm:^7.20.4"
-    babel-preset-solid: "npm:^1.8.4"
-    merge-anything: "npm:^5.1.7"
-    solid-refresh: "npm:^0.6.3"
-    vitefu: "npm:^1.0.4"
-  peerDependencies:
-    "@testing-library/jest-dom": ^5.16.6 || ^5.17.0 || ^6.0.0 || ^7.0.0
-    solid-js: ^1.7.2
-    vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0
-  peerDependenciesMeta:
-    "@testing-library/jest-dom":
-      optional: true
-  checksum: 10c0/9fe4c9b43b047546d6b006056e90da92edcaf36ad40d5b7ed4e861c603eeed3b9196d279cc27c462e5209b0a055df1e12ef752cffd4150c2fe220335e357a463
   languageName: node
   linkType: hard
 
@@ -6965,14 +6970,14 @@ __metadata:
   linkType: hard
 
 "vitefu@npm:^1.0.4":
-  version: 1.1.3
-  resolution: "vitefu@npm:1.1.3"
+  version: 1.1.4
+  resolution: "vitefu@npm:1.1.4"
   peerDependencies:
     vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
   peerDependenciesMeta:
     vite:
       optional: true
-  checksum: 10c0/6cfcd52a17339f63f71ef08787a68850a17a9d9dd7a688e29e41067f963eb2cd5192bb65d38df87fa3a733a21e0229aaa6382201655c1599699e5d6669e3e094
+  checksum: 10c0/98d6eaf60463f429f3f112ebf74c1f14ff794fae83bcf105e9efc476d8737de33eaa555b4ebd9a9a0fc6da691430ae92e55b90235bada3429ca9b02c0b35b9dc
   languageName: node
   linkType: hard
 

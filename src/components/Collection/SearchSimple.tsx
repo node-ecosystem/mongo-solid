@@ -19,9 +19,9 @@ const SearchSimple: Component<{
   data: DataCollection
 }> = (props) => {
   let buttonRef: HTMLButtonElement | undefined
-  const [inputKey, setInputKey] = createSignal(props.data.queryParameters.key || '')
-  const [inputValue, setInputValue] = createSignal(props.data.queryParameters.value || '')
-  const [selectedType, setSelectedType] = createSignal<TypeMapKeys>(props.data.queryParameters.type ?? 'O')
+  const [inputKey, setInputKey] = createSignal(() => props.data.queryParameters.key || '')
+  const [inputValue, setInputValue] = createSignal(() => props.data.queryParameters.value || '')
+  const [selectedType, setSelectedType] = createSignal<TypeMapKeys>(() => props.data.queryParameters.type ?? 'O')
 
   return (
     <div class="flex flex-row gap-2">

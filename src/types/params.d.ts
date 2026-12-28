@@ -3,7 +3,6 @@ type DoQueryParams = {
   page?: number | null
   sort?: string | null
   column?: string
-  isBackForwardNavigation?: boolean
 }
 
 type ColumnsHeader = {

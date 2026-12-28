@@ -1,5 +1,4 @@
-import { Show, type Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { Show, type Component, type StoreSetter } from 'solid-js'
 
 import CreateForm from '@/components/common/CreateForm'
 import apiCall from '@/components/common/functions/apiCall'
@@ -7,7 +6,7 @@ import isValidCollectionName from '@/utils/validations/isValidCollectionName'
 
 const CreateCollection: Component<{
   data: DataDB
-  setData: SetStoreFunction<DataDB>
+  setData: StoreSetter<DataDB>
 }> = (props) => {
   return (
     <table class="table mb-2">

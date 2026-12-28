@@ -11,7 +11,7 @@ import { useManagerAuth } from '../utils/hooks/useManagerAuth'
 
 export const Layout: ParentComponent = (props) => {
   const [data] = useData<DataLayout>()
-  const { isAuthorized, login } = useManagerAuth(data.isAuthorized)
+  const { isAuthorized, login } = useManagerAuth(() => data.isAuthorized)
 
   const App = () => (
     <main>

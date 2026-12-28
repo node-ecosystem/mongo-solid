@@ -1,6 +1,5 @@
 import { createPagination } from '@solid-primitives/pagination'
-import { type Component, createEffect, createSignal, For, onMount, Show } from 'solid-js'
-import { createStore } from 'solid-js/store'
+import { type Component, createEffect, createMemo, For, reconcile, Show, untrack } from 'solid-js'
 import { navigate, reload } from 'vike-lite/client/router'
 import { useData, useUrl } from 'vike-lite-solid'
 
@@ -32,32 +31,40 @@ const getLastPage = (pageSize: number, totalCount: number): number => {
 
 const CollectionPage: Component<DataCollection> = () => {
   const url = useUrl()
-  const search = Object.fromEntries(new URLSearchParams(url().search))
+  // The page stays mounted across client-side navigations, so follow the URL
+  const search = createMemo(() => Object.fromEntries(new URLSearchParams(url().search)) as QueryParameter)
   const [data, setData] = useData<DataCollection>()
-  const [columnsHeader, setColumnsHeader] = createStore<ColumnsHeader>(getInitialColumnsHeader(data.columns, search))
+  const columnsHeader = createMemo<ColumnsHeader>(() => getInitialColumnsHeader(data.columns, search()))
 
   //#region Pagination
-  const [pages, setPages] = createSignal<number>(getLastPage(data.documentsPerPage, data.count))
+  const pages = createMemo(() => getLastPage(data.documentsPerPage, data.count))
   const [paginationProps, page, setPage] = createPagination(() => ({
     pages: pages(),
-    initialPage: 'page' in search ? Number(search.page) : 1,
+    // Only read once: later URL changes are applied by the effect below
+    initialPage: untrack(() => Number(search().page) || 1),
     firstContent: '«',
     lastContent: '»',
     nextContent: '›',
     prevContent: '‹'
   }))
 
-  createEffect(() => {
-    setPages(getLastPage(data.documentsPerPage, data.count))
-  })
+  // Keep the current page in sync on back- and forward navigation
+  createEffect(
+    () => Number(search().page) || 1,
+    (urlPage) => {
+      // setPage reads the pagination options to clamp the page
+      untrack(() => setPage(urlPage))
+    }
+  )
 
-  const handleSortClick = (column: string): { newSort: string; nextSort: boolean | null } => {
-    const nextSort = getNextSort(columnsHeader[column])
+  const getNewSortQp = (column: string): string => {
+    const nextSort = getNextSort(columnsHeader()[column])
     const newSortQp = nextSort === true ? column : (nextSort === false ? `-${column}` : '')
     // Remove existing sort for current column
     const finalSortQp = []
-    if (search.sort) {
-      const cleanSortQp = removeColumnFromSortQp(search.sort, column)
+    const currentSort = search().sort
+    if (currentSort) {
+      const cleanSortQp = removeColumnFromSortQp(currentSort, column)
       if (cleanSortQp) {
         finalSortQp.push(cleanSortQp)
       }
@@ -66,32 +73,21 @@ const CollectionPage: Component<DataCollection> = () => {
       finalSortQp.push(newSortQp)
     }
 
-    return {
-      newSort: finalSortQp.join(','),
-      nextSort
-    }
+    return finalSortQp.join(',')
   }
 
-  const doQuery = async ({ page, sort, column, isBackForwardNavigation = false }: DoQueryParams) => {
+  const doQuery = async ({ page, sort, column }: DoQueryParams) => {
     // TODO add Component with id back-to-top-anchor
     // goToTopPage
     // document.querySelector('#back-to-top-anchor')!.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    let nextSort: boolean | null
     const query = {
-      ...search,
+      ...search(),
       ...page && { page }
     } as QueryParameter
     if (sort || column) {
-      if (sort) {
-        query.sort = sort
-      } else {
-        const newNextSorts = handleSortClick(column!)
-        query.sort = newNextSorts.newSort
-        nextSort = newNextSorts.nextSort
-      }
+      query.sort = sort || getNewSortQp(column!)
       if (!query.sort) {
-        // newNextSorts.nextSort results is empty,
-        // delete here to be more solid
+        // The new sort is empty, delete here to be more solid
         delete query.sort
       }
     } else {
@@ -107,41 +103,18 @@ const CollectionPage: Component<DataCollection> = () => {
     if (page) {
       setPage(page)
     }
-    setData('count', count)
-    setData('columns', columns)
-    setData('docs', docs)
-    if (page && column) {
-      setColumnsHeader(column, nextSort!)
-    } else {
-      // When navigating to a new page, columns could be different, so reset columns in Header
-      setColumnsHeader(getInitialColumnsHeader(columns, query))
-    }
-
-    if (!isBackForwardNavigation) {
-      // Update route path (no reload)
-      const search = buildQuery(query)
-      const newUrl = `/db/${data.selectedDatabase}/${data.selectedCollection}${search ? `?${search}` : ''}`
-      await navigate(newUrl, { pageContext: { search } })
-    }
-  }
-
-  onMount(() => {
-    // Navigation triggered by our history.pushState() call
-    globalThis.addEventListener('popstate', async () => {
-      // Only handle navigation triggered (added by navigate function
-      // to history like pushState that uses
-      // globalThis.history.state.triggeredBy by user) by vike-lite
-      if (globalThis.history.state.triggeredBy === 'vike-navigate') {
-        const urlParams = new URLSearchParams(globalThis.location.search)
-        // Implement back- and forward navigation
-        await doQuery({
-          ...urlParams.has('page') && { page: Number(urlParams.get('page')) },
-          sort: urlParams.get('sort'),
-          isBackForwardNavigation: true
-        })
-      }
+    setData((draft) => {
+      draft.count = count
+      // Diff instead of replacing: the columns are mostly the same between pages
+      reconcile(columns, 'id')(draft.columns)
+      draft.docs = docs
     })
-  })
+
+    // Update route path (no reload)
+    const queryString = buildQuery(query)
+    const newUrl = `/db/${data.selectedDatabase}/${data.selectedCollection}${queryString ? `?${queryString}` : ''}`
+    await navigate(newUrl, { pageContext: { search: queryString } })
+  }
 
   const PaginationBoxComponent: Component = () => (
     <Show when={pages() !== 1}>
@@ -156,7 +129,7 @@ const CollectionPage: Component<DataCollection> = () => {
                 onClick={async () => {
                   await doQuery({
                     page: paginationProps.page!,
-                    sort: search.sort
+                    sort: search().sort
                   })
                 }}
               >
@@ -180,7 +153,9 @@ const CollectionPage: Component<DataCollection> = () => {
       dialogRef.close()
       const message = `Document "${response.insertedId}" added!`
       await reload()
-      setData('success', message)
+      setData((draft) => {
+        draft.success = message
+      })
     }
   }
 
@@ -194,17 +169,20 @@ const CollectionPage: Component<DataCollection> = () => {
       dialogRef.close()
       const message = `Index "${response.indexName}" created!`
       await reload()
-      setData('success', message)
+      setData((draft) => {
+        draft.success = message
+      })
     }
   }
 
   const handleSaveDeleteAllDocuments = async () => {
+    const { key, value, type, query } = search()
     await apiCall(
       '/api/collectionDelete',
       {
         database: data.selectedDatabase,
         collection: data.selectedCollection,
-        query: { key: search.key, value: search.value, type: search.type, query: search.query }
+        query: { key, value, type, query }
       },
       setData
     )
@@ -273,7 +251,7 @@ const CollectionPage: Component<DataCollection> = () => {
 
       <div class="my-2 overflow-x-auto rounded-box border border-base-300">
         <DocumentList
-          columnsHeader={columnsHeader}
+          columnsHeader={columnsHeader()}
           doQuery={doQuery}
           data={data}
           setData={setData}
@@ -303,7 +281,7 @@ const CollectionPage: Component<DataCollection> = () => {
                   label="Export JSON"
                   url="/api/collectionExport"
                   collection={data.selectedCollection}
-                  query={search}
+                  query={search()}
                   data={data}
                   setData={setData}
                 />
@@ -314,7 +292,7 @@ const CollectionPage: Component<DataCollection> = () => {
                   label="Export CSV"
                   url="/api/collectionExportCsv"
                   collection={data.selectedCollection}
-                  query={search}
+                  query={search()}
                   data={data}
                   setData={setData}
                 />

@@ -1,5 +1,4 @@
-import { For, Show, type Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { For, Show, type Component, type StoreSetter } from 'solid-js'
 
 import DeleteDialog from '@/components/common/DeleteDialog'
 import ExportCollectionButton from '@/components/common/ExportCollectionButton'
@@ -11,7 +10,7 @@ import CreateCollection from './CreateCollection'
 const ShowCollections: Component<{
   query?: QueryParameter
   data: DataDB
-  setData: SetStoreFunction<DataDB>
+  setData: StoreSetter<DataDB>
 }> = (props) => {
 
   return (

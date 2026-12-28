@@ -1,5 +1,5 @@
 import { highlightHTML } from '@speed-highlight/core'
-import { createSignal, createResource, createMemo, createEffect } from 'solid-js'
+import { createSignal, createMemo } from 'solid-js'
 
 interface FoldableRange {
   startLine: number
@@ -135,48 +135,25 @@ export default function useCodeEditor(
     return { displayCode: processedLines.join('\n'), lineMapping, hiddenTextMap }
   })
 
-  const [htmlResource] = createResource(
-    renderData,
-    async ({ displayCode, hiddenTextMap }) => {
-      try {
-        const highlighted = await highlightHTML(displayCode, 'js')
-        return injectEllipsis(highlighted, hiddenTextMap)
-      } catch {
-        return injectEllipsis(escapeHtml(displayCode), hiddenTextMap)
-      }
-    }
-  )
-
-  const [highlightedCode, setHighlightedCode] = createSignal<string | undefined>(undefined)
-
-  createEffect(() => {
-    const val = htmlResource()
-    if (val !== undefined) setHighlightedCode(val)
-  })
-
-  const html = () => {
-    // 1. ON FIRST RENDER: `highlightedCode` is undefined.
-    // By returning `htmlResource()` here directly, we force SolidJS to trigger `<Suspense>`.
-    // This entirely prevents the flash of unstyled plain text when the page loads!
-    if (highlightedCode() === undefined) {
-      const initial = htmlResource()
-      if (initial !== undefined) return initial
-
-      // Fallback for TS safety (won't actually paint while Suspending)
-      const { displayCode, hiddenTextMap } = renderData()
-      return injectEllipsis(escapeHtml(displayCode), hiddenTextMap)
-    }
-
-    // 2. WHILE TYPING: We intentionally bypass reading `htmlResource()` directly and
-    // only check `.loading`. This prevents Suspense from unmounting the editor (saving focus).
-    if (htmlResource.loading) {
-      const { displayCode, hiddenTextMap } = renderData()
-      return injectEllipsis(escapeHtml(displayCode), hiddenTextMap)
-    }
-
-    // 3. IDLE: Return the locally saved highlighted string.
-    return highlightedCode()
+  const plainHtml = () => {
+    const { displayCode, hiddenTextMap } = renderData()
+    return injectEllipsis(escapeHtml(displayCode), hiddenTextMap)
   }
+
+  // Async memo: read it under <Loading>. While re-highlighting, Solid keeps the previous value on screen
+  const html = createMemo(async () => {
+    const { displayCode, hiddenTextMap } = renderData()
+    // Hydration runs this with a mocked global `Promise`. highlightHTML() caches the promise of its
+    // lazy language import, so it must start after the mock is gone, or it never resolves.
+    // eslint-disable-next-line unicorn/no-unnecessary-await
+    await null
+    try {
+      const highlighted = await highlightHTML(displayCode, 'js')
+      return injectEllipsis(highlighted, hiddenTextMap)
+    } catch {
+      return injectEllipsis(escapeHtml(displayCode), hiddenTextMap)
+    }
+  })
 
   const handleInput = (e: Event & { currentTarget: HTMLTextAreaElement }) => {
     const ta = e.currentTarget
@@ -232,5 +209,5 @@ export default function useCodeEditor(
     }
   }
 
-  return { html, renderData, handleInput, handleKeyDown, toggleFold, handlePreClick }
+  return { html, plainHtml, renderData, handleInput, handleKeyDown, toggleFold, handlePreClick }
 }

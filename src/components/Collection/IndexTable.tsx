@@ -1,5 +1,4 @@
-import { type Component, For, Show } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { type Component, For, Show, type StoreSetter } from 'solid-js'
 import { reload } from 'vike-lite/client/router'
 
 import IconDelete from '@/components/Icons/IconDelete'
@@ -8,7 +7,7 @@ import { bytesToSize } from '@/utils/mappers/mapUtils'
 
 const IndexTable: Component<{
   data: DataCollection
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   return (
     <table class="table table-zebra">

@@ -9,7 +9,7 @@
       "ESNext"
     ],
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "noEmit": true,

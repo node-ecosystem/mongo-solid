@@ -1,12 +1,11 @@
-import { type Component, createSignal } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { type Component, createSignal, type StoreSetter } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
 import IconBack from '@/components/Icons/IconBack'
 
 const BackButton: Component<{
   data: DataDocument
-  setData: SetStoreFunction<DataDocument>
+  setData: StoreSetter<DataDocument>
   isEqual: () => boolean
 }> = (props) => {
   const [buttonText, setButtonText] = createSignal('Back')
@@ -19,7 +18,9 @@ const BackButton: Component<{
       } else {
         setButtonText('Discard & Back')
         setDiscardChanges(true)
-        props.setData('warning', 'Document has changed! Do you want to go back?')
+        props.setData((draft) => {
+          draft.warning = 'Document has changed! Do you want to go back?'
+        })
       }
     }}>
       <IconBack />

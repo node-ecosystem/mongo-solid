@@ -49,6 +49,11 @@ export default defineConfig(async ({ mode }) => {
     server: {
       port: 3000
     },
+    ssr: {
+      // Bundle them so SSR uses a single solid-js instance, otherwise hydration fails.
+      // Not detected automatically with Yarn PnP
+      noExternal: [/^@solid-primitives\//]
+    },
     build: {
       outDir: '../dist',
       minify: true

@@ -1,12 +1,11 @@
-import { createSignal, type Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { createSignal, type Component, type StoreSetter } from 'solid-js'
 
 import apiCall from '@/components/common/functions/apiCall'
 import isValidCollectionName from '@/utils/validations/isValidCollectionName'
 
 const RenameCollection: Component<{
   data: DataCollection
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   let buttonRef: HTMLButtonElement | undefined
   const [newName, setNewName] = createSignal('')

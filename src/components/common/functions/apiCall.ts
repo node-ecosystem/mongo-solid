@@ -1,4 +1,4 @@
-import type { SetStoreFunction } from 'solid-js/store'
+import { reconcile, type StoreSetter } from 'solid-js'
 
 import type { ApiRoutesMap } from '@/server/api'
 import { HEADERS } from '@/components/utils/getHeaders'
@@ -8,7 +8,7 @@ type BaseStore = { error?: string | null;[key: string]: any }
 const apiCall = async <U extends keyof ApiRoutesMap, TStore extends BaseStore>(
   url: U,
   body: ApiRoutesMap[U]['body'] | FormData,
-  setData: SetStoreFunction<TStore>,
+  setData: StoreSetter<TStore>,
   newData?: Partial<TStore>,
   addHeaders = true
 ): Promise<ApiRoutesMap[U]['response'] | undefined> => {
@@ -26,7 +26,15 @@ const apiCall = async <U extends keyof ApiRoutesMap, TStore extends BaseStore>(
     })
 
     if (response.ok) {
-      if (newData) setData(newData as TStore)
+      if (newData) {
+        setData((draft: BaseStore) => {
+          for (const [key, value] of Object.entries(newData)) {
+            // Diff lists instead of replacing them, as they are mostly the same
+            if (Array.isArray(value) && Array.isArray(draft[key])) reconcile(value, 'id')(draft[key])
+            else draft[key] = value
+          }
+        })
+      }
       const contentType = response.headers.get('content-type') || ''
       const isAttachment = response.headers.get('content-disposition')?.includes('attachment')
 
@@ -46,9 +54,13 @@ const apiCall = async <U extends keyof ApiRoutesMap, TStore extends BaseStore>(
     } else {
       errorMsg = await response.text()
     }
-    setData({ error: errorMsg } as TStore)
+    setData((draft) => {
+      draft.error = errorMsg
+    })
   } catch (error) {
-    setData({ error: (error as Error).message } as TStore)
+    setData((draft) => {
+      draft.error = (error as Error).message
+    })
   }
 }
 

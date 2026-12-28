@@ -1,4 +1,4 @@
-import { type Component, untrack, Index, createEffect } from 'solid-js'
+import { type Component, untrack, createEffect, For, Loading } from 'solid-js'
 
 import useCodeEditor from './functions/useCodeEditor'
 
@@ -9,7 +9,7 @@ const CodeEditor: Component<{
   onSave: () => void
 }> = (props) => {
   const readOnlyValue = untrack(() => props.readOnly ? true : undefined)
-  const { html, renderData, handleInput, handleKeyDown, toggleFold, handlePreClick } = useCodeEditor(
+  const { html, plainHtml, renderData, handleInput, handleKeyDown, toggleFold, handlePreClick } = useCodeEditor(
     () => props.value,
     (value) => props.onChange(value),
     () => props.onSave(),
@@ -27,16 +27,15 @@ const CodeEditor: Component<{
     linesRef.scrollTop = textareaRef.scrollTop
   }
 
-  createEffect(() => {
-    if (!textareaRef) return
-
-    // Since Suspense no longer unmounts the component, this check natively works 
-    // perfectly and NEVER interrupts user typing
-    const code = renderData().displayCode
-    if (textareaRef.value !== code) {
-      textareaRef.value = code
+  createEffect(
+    () => renderData().displayCode,
+    (code) => {
+      // Only assign on a real difference, to never interrupt user typing
+      if (textareaRef && textareaRef.value !== code) {
+        textareaRef.value = code
+      }
     }
-  })
+  )
 
   return (
     <div class="flex">
@@ -46,7 +45,7 @@ const CodeEditor: Component<{
         class="editor-font overflow-hidden rounded-l-md border-r-2 border-[#181a1f] bg-[#282c34] py-px text-[#636d83] select-none"
         aria-hidden="true"
       >
-        <Index each={renderData().lineMapping}>
+        <For each={renderData().lineMapping} keyed={false}>
           {(line) => (
             <div class="flex items-center justify-end pl-2 hover:bg-[#2c313c]">
               <span class="min-w-6 text-right tabular-nums">{line().number}</span>
@@ -62,7 +61,7 @@ const CodeEditor: Component<{
               </button>
             </div>
           )}
-        </Index>
+        </For>
 
         {/* Prevent scrolling bug on the last line */}
         <div>{'\n'}</div>
@@ -76,14 +75,16 @@ const CodeEditor: Component<{
           class="shj-lang-js pointer-events-none relative m-0 bg-transparent"
           onClick={handlePreClick}
         >
-          <code innerHTML={html()} />
+          <Loading fallback={<code innerHTML={plainHtml()} />}>
+            <code innerHTML={html()} />
+          </Loading>
           {'\n'}
         </pre>
 
         <textarea
           ref={textareaRef}
-          readOnly={readOnlyValue}
-          spellcheck={false}
+          readonly={readOnlyValue}
+          spellcheck="false"
           // class="absolute inset-0 overflow-hidden bg-transparent text-transparent caret-white outline-none resize-none whitespace-pre"
           class="editor-font absolute inset-0 z-10 size-full resize-none bg-transparent whitespace-pre text-transparent caret-white outline-none"
           onInput={handleInput}

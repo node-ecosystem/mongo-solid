@@ -1,4 +1,4 @@
-import { type Component, createEffect, createSignal, Show } from 'solid-js'
+import { type Component, createSignal, Show } from 'solid-js'
 
 const ButtonClose: Component<{ onClick: () => void }> = (props) => {
   return (
@@ -13,42 +13,10 @@ const ButtonClose: Component<{ onClick: () => void }> = (props) => {
 }
 
 const Alerts: Component<{ data: DataLayout }> = (props) => {
-  const [success, setSuccess] = createSignal<string>()
-  const [warning, setWarning] = createSignal<string>()
-  const [error, setError] = createSignal<string>()
-  let isInitial = true
-
-  createEffect(() => {
-    const s = props.data.success
-    // On initial mount, only set them if they actually exist in props
-    // to prevent overwriting the localStorage flash messages with undefined.
-    if (isInitial) {
-      isInitial = false
-      if (s) setSuccess(s)
-      return
-    }
-    // On subsequent updates (e.g., navigating), strictly sync the state
-    // so undefined correctly clears the alerts out.
-    setSuccess(s)
-  })
-  createEffect(() => {
-    const w = props.data.warning
-    if (isInitial) {
-      isInitial = false
-      if (w) setWarning(w)
-      return
-    }
-    setWarning(w)
-  })
-  createEffect(() => {
-    const e = props.data.error
-    if (isInitial) {
-      isInitial = false
-      if (e) setError(e)
-      return
-    }
-    setError(e)
-  })
+  // Writable derived signals: they follow `data` and can still be dismissed locally
+  const [success, setSuccess] = createSignal(() => props.data.success)
+  const [warning, setWarning] = createSignal(() => props.data.warning)
+  const [error, setError] = createSignal(() => props.data.error)
 
   return (
     <div>

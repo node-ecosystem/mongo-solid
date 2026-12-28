@@ -18,9 +18,11 @@ const CreateForm: Component<{
         placeholder={`${props.entity} Name`}
         value={input()}
         onKeyUp={(event) => {
-          setInput(event.currentTarget.value.trim())
-          if (input().length > 0) {
-            setInvalidMessage(props.isValidInput(input()).error)
+          // `input()` returns the new value only after the next flush
+          const value = event.currentTarget.value.trim()
+          setInput(value)
+          if (value.length > 0) {
+            setInvalidMessage(props.isValidInput(value).error)
           }
         }}
       />

@@ -1,5 +1,4 @@
-import { type Component, createSignal, Show, Suspense, untrack } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { type Component, createSignal, Show, type StoreSetter, untrack } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
 import BackButton from './BackButton'
@@ -10,7 +9,7 @@ import apiCall from '@/components/common/functions/apiCall'
 import isValidInsertDocument, { isValidInsertDocumentEntry } from '@/utils/validations/isValidInsertDocument'
 import getTopLevelEntries from '@/components/common/functions/getTopLevelEntries'
 
-const Editor: Component<{ data: DataDocument; setData: SetStoreFunction<DataDocument> }> = (props) => {
+const Editor: Component<{ data: DataDocument; setData: StoreSetter<DataDocument> }> = (props) => {
   const [code, setCode] = createSignal(untrack(() => props.data.docString))
   const [isCodeValid, setIsCodeValid] = createSignal(true)
 
@@ -80,7 +79,9 @@ const Editor: Component<{ data: DataDocument; setData: SetStoreFunction<DataDocu
       if (response) {
         const message = `Document "${props.data._id}" updated!`
         await navigate(`/db/${props.data.selectedDatabase}/${props.data.selectedCollection}`)
-        props.setData('success', message)
+        props.setData((draft) => {
+          draft.success = message
+        })
       }
     }
   }
@@ -99,17 +100,15 @@ const Editor: Component<{ data: DataDocument; setData: SetStoreFunction<DataDocu
     <div>
       <Buttons />
 
-      <Suspense>
-        <CodeEditor
-          value={code()}
-          readOnly={props.data.options.readOnly}
-          onChange={(newCode) => {
-            setCode(newCode)
-            setIsCodeValid(validateChange(newCode))
-          }}
-          onSave={handleSave}
-        />
-      </Suspense>
+      <CodeEditor
+        value={code()}
+        readOnly={props.data.options.readOnly}
+        onChange={(newCode) => {
+          setCode(newCode)
+          setIsCodeValid(validateChange(newCode))
+        }}
+        onSave={handleSave}
+      />
 
       <Buttons />
 

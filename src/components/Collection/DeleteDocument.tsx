@@ -1,5 +1,4 @@
-import type { Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import type { Component, StoreSetter } from 'solid-js'
 import { navigate, reload } from 'vike-lite/client/router'
 
 import DeleteDialog from '@/components/common/DeleteDialog'
@@ -7,7 +6,7 @@ import apiCall from '@/components/common/functions/apiCall'
 
 const DeleteDocument: Component<{
   data: DataLayout
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
   _id: string
   sub_type: number | undefined
   doReload: boolean

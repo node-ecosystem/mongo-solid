@@ -1,4 +1,4 @@
-import { For, createEffect, createSignal, type Component } from 'solid-js'
+import { For, createSignal, type Component } from 'solid-js'
 
 import IconSearch from '@/components/Icons/IconSearch'
 import SearchAdvanced from './SearchAdvanced'
@@ -7,12 +7,7 @@ import SearchSimple from './SearchSimple'
 const SearchDocuments: Component<{
   data: DataCollection
 }> = (props) => {
-  // eslint-disable-next-line solid/reactivity
-  const [activeTab, setActiveTab] = createSignal((props.data.queryParameters.query || props.data.queryParameters.projection) ? 1 : 0)
-
-  createEffect(() => {
-    setActiveTab((props.data.queryParameters.query || props.data.queryParameters.projection) ? 1 : 0)
-  })
+  const [activeTab, setActiveTab] = createSignal<number>(() => (props.data.queryParameters.query || props.data.queryParameters.projection) ? 1 : 0)
 
   const SEARCH_LABELS = {
     Simple: <SearchSimple data={props.data} />,

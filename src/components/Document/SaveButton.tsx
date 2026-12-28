@@ -1,11 +1,10 @@
-import { type Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import type { Component, StoreSetter } from 'solid-js'
 
 import IconSave from '@/components/Icons/IconSave'
 
 const SaveButton: Component<{
   data: DataDocument
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
   disabled: boolean
   code: string
   onSave: () => void

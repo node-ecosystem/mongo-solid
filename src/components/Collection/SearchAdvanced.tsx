@@ -1,4 +1,4 @@
-import { createEffect, createSignal, type Component } from 'solid-js'
+import { createSignal, type Component } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
 import CodeEditor from '@/components/common/CodeEditor'
@@ -12,20 +12,11 @@ const EMPTY_OBJECT_TEMPLATE = `{
 }`
 
 const SearchAdvanced: Component<{ data: DataCollection }> = (props) => {
-  // eslint-disable-next-line solid/reactivity
-  const [codeQuery, setCodeQuery] = createSignal(props.data.queryParameters.query || EMPTY_OBJECT_TEMPLATE)
-  // eslint-disable-next-line solid/reactivity
-  const [codeProjection, setCodeProjection] = createSignal(props.data.queryParameters.projection || EMPTY_OBJECT_TEMPLATE)
-  // eslint-disable-next-line solid/reactivity
-  const [checkboxAggregate, setCheckboxAggregate] = createSignal(props.data.queryParameters.aggregate === 'true')
+  const [codeQuery, setCodeQuery] = createSignal(() => props.data.queryParameters.query || EMPTY_OBJECT_TEMPLATE)
+  const [codeProjection, setCodeProjection] = createSignal(() => props.data.queryParameters.projection || EMPTY_OBJECT_TEMPLATE)
+  const [checkboxAggregate, setCheckboxAggregate] = createSignal(() => props.data.queryParameters.aggregate === 'true')
   const [isCodeQueryValid, setIsCodeQueryValid] = createSignal(true)
   const [isCodeProjectionValid, setIsCodeProjectionValid] = createSignal(true)
-
-  createEffect(() => {
-    setCodeQuery(props.data.queryParameters.query || EMPTY_OBJECT_TEMPLATE)
-    setCodeProjection(props.data.queryParameters.projection || EMPTY_OBJECT_TEMPLATE)
-    setCheckboxAggregate(props.data.queryParameters.aggregate === 'true')
-  })
 
   const handleSave = async () => {
     if (isCodeQueryValid() && isCodeProjectionValid()) {

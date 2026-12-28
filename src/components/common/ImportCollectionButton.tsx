@@ -1,5 +1,5 @@
-import type { Component, JSX } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import type { JSX } from '@solidjs/web'
+import type { Component, StoreSetter } from 'solid-js'
 
 import IconImport from '@/components/Icons/IconImport'
 import apiCall from './functions/apiCall'
@@ -7,7 +7,7 @@ import apiCall from './functions/apiCall'
 const ImportCollectionButton: Component<{
   collection: string
   data: DataDB | DataCollection
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   const onChange: JSX.ChangeEventHandlerUnion<HTMLInputElement, Event> = async (event) => {
     event.preventDefault()
@@ -25,7 +25,11 @@ const ImportCollectionButton: Component<{
 
     // Let the browser set the correct Content-Type for multipart/form-data
     const response = await apiCall('/api/collectionImport', formData, props.setData, undefined, false)
-    if (response) props.setData('success', `${response.insertedCount} document(s) inserted`)
+    if (response) {
+      props.setData((draft) => {
+        draft.success = `${response.insertedCount} document(s) inserted`
+      })
+    }
   }
 
   return (

@@ -26,7 +26,7 @@ const StatsTable: Component<{ label: string, fields: ServerStats | DBStats | Col
     <table class="table table-zebra">
       <thead>
         <tr>
-          <td colSpan={4}>
+          <td colspan={4}>
             {/* <h6 component='h6' variant='h6' sx={{ fontWeight: 'bold', pt: 0.5 }}> */}
             <h6><b>{props.label}</b></h6>
           </td>

@@ -3,8 +3,8 @@ import { reload } from 'vike-lite/client/router'
 
 import { HEADERS } from '../getHeaders'
 
-export function useManagerAuth(initialState: boolean) {
-  const [isAuthorized, setIsAuthorized] = createSignal(initialState)
+export function useManagerAuth(isAuthorizedByServer: () => boolean) {
+  const [isAuthorized, setIsAuthorized] = createSignal(isAuthorizedByServer)
 
   const login = async (value: string) => {
     try {

@@ -1,5 +1,4 @@
-import { For, Show, type Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import { For, Show, type Component, type StoreSetter } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
 import DeleteDocument from './DeleteDocument'
@@ -9,7 +8,7 @@ const DocumentList: Component<{
   columnsHeader: ColumnsHeader
   doQuery: (doQueryParams: DoQueryParams) => Promise<void>
   data: DataCollection
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   // Prevent auto-scroll
   const handleMouseDown = (e: MouseEvent) => {
@@ -61,16 +60,16 @@ const DocumentList: Component<{
       <tbody>
         <For each={props.data.docs}>
           {(document) => {
-            const docUrl = `/db/${props.data.selectedDatabase}/${props.data.selectedCollection}/${document._id}${document.sub_type === undefined ? '' : `?subtype=${document.sub_type}`}`
+            const docUrl = () => `/db/${props.data.selectedDatabase}/${props.data.selectedCollection}/${document._id}${document.sub_type === undefined ? '' : `?subtype=${document.sub_type}`}`
 
             const handleRowClick = async (e: MouseEvent) => {
               if (e.target === e.currentTarget) {
                 if (e.ctrlKey || e.metaKey || e.button === 1) {
                   // Open in new tab on Ctrl/Cmd+Click or Middle-Click
-                  window.open(docUrl, '_blank')
+                  window.open(docUrl(), '_blank')
                 } else if (e.button === 0) {
                   // Navigate in current tab on normal left click
-                  await navigate(docUrl)
+                  await navigate(docUrl())
                 }
               }
             }

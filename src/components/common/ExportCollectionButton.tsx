@@ -1,5 +1,4 @@
-import type { Component } from 'solid-js'
-import type { SetStoreFunction } from 'solid-js/store'
+import type { Component, StoreSetter } from 'solid-js'
 
 import apiCall from '@/components/common/functions/apiCall'
 import IconExport from '@/components/Icons/IconExport'
@@ -10,7 +9,7 @@ const ExportCollectionButton: Component<{
   collection: string
   query: QueryParameter
   data: DataDB | DataCollection
-  setData: SetStoreFunction<any>
+  setData: StoreSetter<any>
 }> = (props) => {
   return (
     <button class="btn w-full bg-yellow-600 btn-sm" onClick={async () => {
