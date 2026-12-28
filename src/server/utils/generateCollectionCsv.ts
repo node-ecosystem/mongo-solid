@@ -1,5 +1,6 @@
-import { EJSON } from 'bson'
-import type { AbstractCursor, Document } from 'mongodb'
+import { BSON, type AbstractCursor, type Document } from 'mongodb'
+
+const { EJSON } = BSON
 
 const encoder = new TextEncoder()
 

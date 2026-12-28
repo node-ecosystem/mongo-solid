@@ -1,5 +1,4 @@
-import { Binary, ObjectId } from 'bson'
-import type { Sort, SortDirection } from 'mongodb'
+import { Binary, ObjectId, type Sort, type SortDirection } from 'mongodb'
 import toBSON from 'mongodb-query-parser-esm'
 
 import config from '@/server/config'

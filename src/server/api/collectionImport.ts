@@ -1,8 +1,10 @@
-import { EJSON, type Document } from 'bson'
 import { HTTPException } from 'hono/http-exception'
+import { BSON, type Document } from 'mongodb'
 
 import { connectClient } from '@/server/db'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
+
+const { EJSON } = BSON
 
 const ALLOWED_MIME_TYPES = new Set([
   'text/csv',
