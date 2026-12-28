@@ -30,7 +30,7 @@ apiRoutes.post('/:functionName', async (c: Context) => {
     let payload = null
     const contentType = c.req.header('content-type')
     if (contentType) {
-      if (contentType.includes('application/json')) payload = await c.req.json()
+      if (contentType.includes('application/json')) payload = await c.req.json<any>()
       else if (contentType.includes('multipart/form-data')) payload = await c.req.parseBody()
       else return c.json({ error: 'Unsupported Content-Type' }, 400)
     }

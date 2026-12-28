@@ -60,7 +60,7 @@ Copy config.default.js to config.js and edit the default property to fit your lo
 
 ## Usage (npm / yarn / pnpm / CLI)
 
-_mongo-solid_ requires Node.js v18.18 or higher.
+_mongo-solid_ requires Node.js v22.12 or higher.
 
 **To install:**
 
