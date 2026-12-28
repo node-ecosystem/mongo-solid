@@ -125,6 +125,7 @@ const CollectionPage: Component<DataCollection> = () => {
               <button
                 // TODO improve vertical align of button contents or change button contents to icons
                 class="btn btn-sm"
+                aria-label={paginationProps['aria-label']}
                 disabled={page() === paginationProps.page}
                 onClick={async () => {
                   await doQuery({
