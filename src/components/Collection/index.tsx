@@ -123,7 +123,6 @@ const CollectionPage: Component<DataCollection> = () => {
           <For each={paginationProps()}>
             {(paginationProps) => (
               <button
-                // TODO improve vertical align of button contents or change button contents to icons
                 class="btn btn-sm"
                 aria-label={paginationProps['aria-label']}
                 disabled={page() === paginationProps.page}
