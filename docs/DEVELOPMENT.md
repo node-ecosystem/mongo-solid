@@ -84,6 +84,7 @@ yarn node --import ./test/register.mjs --test test/utils/queries.test.ts
 
 ## Conventions
 
+- Never put `config` or `config.options` in the data of a page. That data is embedded in the HTML of every visitor, logged in or not, and the configuration holds the password. An option the interface needs is added to the list in `src/server/clientOptions.ts`.
 - Import the BSON classes from `mongodb`, not from `bson`. The `bson` dependency stays in `package.json` because the document parser requires it.
 - No semicolons, single quotes, no trailing commas: `yarn lint` enforces them.
 - Files end lines with LF.

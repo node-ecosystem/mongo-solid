@@ -1,13 +1,13 @@
 import type { PageContextServer } from 'vike-lite'
 
-import config from '@/server/config'
+import { getClientOptions } from '@/server/clientOptions'
 import { connectClient } from '@/server/db'
 import { getIsAuthorized } from '@/utils/getIsAuthorized'
 
 export const data = async (pageContext: PageContextServer<DataCumulative>) => {
   const isAuthorized = getIsAuthorized(pageContext)
   const _data = {
-    options: config.options,
+    options: getClientOptions(),
     isAuthorized
   } as DataCumulative
   if (isAuthorized) {

@@ -1,6 +1,6 @@
 type DataCumulative = {
   isAuthorized: boolean
-  options: import('@/server/config').ConfigOptions
+  options: import('@/server/clientOptions').ClientOptions
   databases: import('@/server/db').MongoDatabases
   selectedDatabase: string | undefined
   selectedCollection: string | undefined
