@@ -15,13 +15,15 @@ export const Layout: ParentComponent = (props) => {
   const { isAuthorized, login } = useManagerAuth(() => data.isAuthorized)
 
   const App = () => (
-    <main>
+    <>
+      {/* Outside <main>: the header and the navigation are not content of the page */}
       <header class="sticky top-0 z-40">
         <NavBar data={data} />
       </header>
 
-      {/* Same side padding as the nav bar (NavBarDesktop), so the content lines up with it */}
-      <div class="px-24">
+      {/* Same side padding as the nav bar (NavBarMobile, then NavBarDesktop), so the content lines up with it */}
+      <main class="px-2 md:px-24">
+        {/* On an element without padding: padding would count towards the maximum width */}
         <div class="max-w-7xl">
           {/*
             To test:
@@ -35,8 +37,8 @@ export const Layout: ParentComponent = (props) => {
 
           {props.children}
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   )
 
   return (
