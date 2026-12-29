@@ -21,7 +21,7 @@ export const Layout: ParentComponent = (props) => {
         <NavBar data={data} />
       </header>
 
-      {/* Same side padding as the nav bar (NavBarMobile, then NavBarDesktop), so the content lines up with it */}
+      {/* Same side padding as the nav bar (NavBarMobile on small screens, NavBar from md), so the content lines up with it */}
       <main class="px-2 md:px-24">
         {/* On an element without padding: padding would count towards the maximum width */}
         <div class="max-w-7xl">

@@ -11,7 +11,8 @@ const NavBar: Component<{ data: DataLayout }> = (props) => {
         <NavBarMobile data={props.data} />
       </div>
 
-      <div class="hidden md:block">
+      {/* Same side padding as the Layout */}
+      <div class="hidden md:block px-24">
         <NavBarDesktop data={props.data} />
       </div>
     </nav>
