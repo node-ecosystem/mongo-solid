@@ -6,10 +6,27 @@ import { checkDatabaseCollection, checkOptions } from '@/utils/validations/serve
 
 const { EJSON } = BSON
 
-const ALLOWED_MIME_TYPES = new Set([
-  'text/csv',
-  'application/json'
+type ImportFormat = 'csv' | 'json'
+
+const FORMAT_BY_MIME_TYPE = new Map<string, ImportFormat>([
+  ['text/csv', 'csv'],
+  ['application/json', 'json'],
+  ['application/x-ndjson', 'json'],
+  ['application/jsonl', 'json']
 ])
+
+// The type given by the browser is not enough: .ndjson and .jsonl files have none, and
+// Windows with Excel installed reports .csv files as spreadsheets
+const FORMAT_BY_EXTENSION = new Map<string, ImportFormat>([
+  ['csv', 'csv'],
+  ['json', 'json'],
+  ['ndjson', 'json'],
+  ['jsonl', 'json']
+])
+
+function getImportFormat(file: File): ImportFormat | undefined {
+  return FORMAT_BY_MIME_TYPE.get(file.type) ?? FORMAT_BY_EXTENSION.get(file.name.split('.').at(-1)!.toLowerCase())
+}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value) && value.constructor === Object
@@ -139,13 +156,28 @@ function unflattenRow(header: string[], cells: CsvCell[]): Record<string, unknow
   return doc
 }
 
+/**
+Reads the documents of a JSON file, however they are laid out: a single array, on one line
+as "Export JSON" writes it or pretty-printed, or NDJSON with one document per line, as
+"Export NDJSON" and mongoexport write it. A line may also hold an array of documents.
+*/
 function parseJsonFile(fileContent: string): Document[] {
-  const lines = fileContent.split('\n').map(line => line.trim()).filter(Boolean)
+  let values: unknown[]
+  try {
+    values = [EJSON.parse(fileContent)]
+  } catch {
+    // Not a single JSON value: one value per line
+    values = fileContent.split('\n').map(line => line.trim()).filter(Boolean).map(line => EJSON.parse(line))
+  }
+
   const docs: Document[] = []
-  for (const line of lines) {
-    const parsedData = EJSON.parse(line)
+  for (const value of values) {
+    const items = Array.isArray(value) ? value : [value]
     // Use for loop instead of spread to avoid stack overflow with large arrays
-    for (const doc of parsedData) docs.push(doc)
+    for (const doc of items) {
+      if (!isPlainObject(doc)) throw new TypeError('A value of the file is not a document')
+      docs.push(doc)
+    }
   }
   return docs
 }
@@ -167,7 +199,8 @@ export default async function collectionImport({ file, collection, database }: {
   const { error: optionError } = checkOptions({ readOnly: false })
   if (optionError) throw new HTTPException(403, { message: optionError })
   if (!file) throw new HTTPException(400, { message: 'No file' })
-  if (!ALLOWED_MIME_TYPES.has(file.type) || !(file instanceof File) || file.size === 0) throw new HTTPException(400, { message: 'Bad file' })
+  const format = file instanceof File && file.size > 0 ? getImportFormat(file) : undefined
+  if (!format) throw new HTTPException(400, { message: 'Bad file' })
 
   await connectClient()
   const { error } = checkDatabaseCollection(database, collection)
@@ -176,7 +209,7 @@ export default async function collectionImport({ file, collection, database }: {
   let docs: Document[]
   try {
     const fileContent = await file.text()
-    docs = file.type === 'text/csv' ? parseCsvFile(fileContent) : parseJsonFile(fileContent)
+    docs = format === 'csv' ? parseCsvFile(fileContent) : parseJsonFile(fileContent)
   } catch (error) {
     console.error(error)
     throw new HTTPException(400, { message: 'Bad file content' })

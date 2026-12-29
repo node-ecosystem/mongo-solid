@@ -5,7 +5,7 @@ import IconExport from '@/components/Icons/IconExport'
 
 const ExportCollectionButton: Component<{
   label: string
-  url: '/api/collectionExport' | '/api/collectionExportCsv'
+  url: '/api/collectionExport' | '/api/collectionExportNdjson' | '/api/collectionExportCsv'
   collection: string
   query: QueryParameter
   data: DataDB | DataCollection

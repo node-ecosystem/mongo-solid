@@ -11,6 +11,7 @@ A web-based MongoDB admin interface written in Node.js with SolidJS, TailwindCSS
 - View/add/delete databases
 - View/add/rename/delete collections
 - View/add/update/delete documents
+- Export collections as JSON, NDJSON or CSV and import them back; NDJSON is the format of `mongoexport` and `mongoimport`
 - Preview audio/video/image assets inline in the collection view
 - Nested and/or large objects are collapsible for easy overview
 - Async on-demand loading of big document properties (>100KB default) to keep collection view fast

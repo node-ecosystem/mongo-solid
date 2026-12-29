@@ -19,9 +19,23 @@ describe('collectionExport', () => {
     const response = await api.collectionExport({ ...target, query: {} })
 
     assert.equal(response.status, 200)
-    assert.match(response.headers.get('content-disposition')!, /^attachment/)
+    assert.equal(response.headers.get('content-disposition'), 'attachment; filename="test/items.json"')
     assert.match(response.headers.get('content-type')!, /^application\/json/)
     assert.deepEqual(await response.json(), [{ _id: { $oid: '4fb1299686a989240b000001' }, testItem: 1 }])
+  })
+})
+
+describe('collectionExportNdjson', () => {
+  it('downloads the documents as NDJSON', async () => {
+    installFakeMongo({ docs })
+
+    const response = await api.collectionExportNdjson({ ...target, query: {} })
+
+    assert.equal(response.status, 200)
+    // Browsers give .ndjson files no type: the import recognises them by this extension
+    assert.equal(response.headers.get('content-disposition'), 'attachment; filename="test/items.ndjson"')
+    assert.match(response.headers.get('content-type')!, /^application\/x-ndjson/)
+    assert.equal(await response.text(), '{"_id":{"$oid":"4fb1299686a989240b000001"},"testItem":1}\n')
   })
 })
 
@@ -32,13 +46,13 @@ describe('collectionExportCsv', () => {
     const response = await api.collectionExportCsv({ ...target, query: {} })
 
     assert.equal(response.status, 200)
-    assert.match(response.headers.get('content-disposition')!, /^attachment/)
+    assert.equal(response.headers.get('content-disposition'), 'attachment; filename="test/items.csv"')
     assert.match(response.headers.get('content-type')!, /^text\/csv/)
     assert.equal(await response.text(), '_id,testItem\n"{""$oid"":""4fb1299686a989240b000001""}",1\n')
   })
 })
 
-for (const name of ['collectionExport', 'collectionExportCsv'] as const) {
+for (const name of ['collectionExport', 'collectionExportNdjson', 'collectionExportCsv'] as const) {
   describe(`${name} of a search`, () => {
     const exportSearch = async (query: QueryParameter) => {
       const calls = installFakeMongo({ docs })

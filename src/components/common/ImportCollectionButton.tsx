@@ -34,7 +34,11 @@ const ImportCollectionButton: Component<{
 
   return (
     <form id="fileinfo" name="fileinfo" enctype="multipart/form-data" method="post">
-      <label for={`file-input-${props.collection}`} class="btn w-full bg-yellow-600 btn-sm">
+      <label
+        for={`file-input-${props.collection}`}
+        class="btn w-full bg-yellow-600 btn-sm"
+        title="JSON array, NDJSON (.ndjson, .jsonl) or CSV"
+      >
         <IconImport />
 
         <p>
@@ -46,7 +50,7 @@ const ImportCollectionButton: Component<{
         id={`file-input-${props.collection}`}
         class="hidden"
         type="file"
-        accept=".json, .csv"
+        accept=".json, .ndjson, .jsonl, .csv"
         onChange={onChange}
       />
     </form>

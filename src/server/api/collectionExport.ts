@@ -1,32 +1,6 @@
-import { ReadableStream } from 'node:stream/web'
-import { HTTPException } from 'hono/http-exception'
-
-import { connectClient, getDb } from '@/server/db'
+import exportCollection, { type ExportParameters } from '@/server/utils/exportCollection'
 import { generateCollectionJson } from '@/server/utils/generateCollectionJson'
-import { getExportCursor } from '@/utils/queries'
-import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 
-export default async function collectionExport({ database, collection, query }: {
-  database: string
-  collection: string
-  query: QueryParameter
-}) {
-  await connectClient()
-  const { error } = checkDatabaseCollection(database, collection)
-  if (error) throw new HTTPException(404, { message: error })
-
-  const cursor = await getExportCursor(query, getDb(database).collection(collection))
-  const webStream = ReadableStream.from(generateCollectionJson(cursor))
-  const filename = encodeURI(collection)
-  // @ts-expect-error Response should be from Node.js, not from the DOM lib
-  // tsconfig.json lib imports Client (DOM and DOM.Iterable) and Server (@types/node)
-  // Both includes Response but TypeScript resolves Response as Client
-  return new Response(webStream, {
-    status: 200,
-    headers: {
-      'Content-Disposition': `attachment; filename="${filename}"`,
-      'Content-Type': 'application/json; charset=utf-8',
-      Filename: filename
-    }
-  })
+export default function collectionExport(parameters: ExportParameters) {
+  return exportCollection(parameters, { generate: generateCollectionJson, contentType: 'application/json', extension: 'json' })
 }

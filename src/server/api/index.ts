@@ -5,6 +5,7 @@ import collectionDelete from './collectionDelete'
 import collectionDeleteIndex from './collectionDeleteIndex'
 import collectionExport from './collectionExport'
 import collectionExportCsv from './collectionExportCsv'
+import collectionExportNdjson from './collectionExportNdjson'
 import collectionImport from './collectionImport'
 import collectionRename from './collectionRename'
 import databaseCreate from './databaseCreate'
@@ -22,6 +23,7 @@ export default {
   collectionDeleteIndex,
   collectionExport,
   collectionExportCsv,
+  collectionExportNdjson,
   collectionImport,
   collectionRename,
   databaseCreate,

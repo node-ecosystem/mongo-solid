@@ -289,6 +289,17 @@ const CollectionPage: Component<DataCollection> = () => {
 
               <td class="p-0.5">
                 <ExportCollectionButton
+                  label="Export NDJSON"
+                  url="/api/collectionExportNdjson"
+                  collection={data.selectedCollection}
+                  query={search()}
+                  data={data}
+                  setData={setData}
+                />
+              </td>
+
+              <td class="p-0.5">
+                <ExportCollectionButton
                   label="Export CSV"
                   url="/api/collectionExportCsv"
                   collection={data.selectedCollection}
