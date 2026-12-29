@@ -2870,10 +2870,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bson@npm:^7.3.2, bson@npm:^7.3.3":
-  version: 7.3.3
-  resolution: "bson@npm:7.3.3"
-  checksum: 10c0/d6ff014750446460185d05f5ffffd3c7ec854787d6547cf865a19796d36ad526643c8fa68a7bfc0d897b7f33f66ec5c24b11183212778f0484bb853f05dee4fd
+"bson@npm:^7.3.4, bson@npm:^7.4.0":
+  version: 7.4.0
+  resolution: "bson@npm:7.4.0"
+  checksum: 10c0/1e461b3e9e05d53f8266b316d2c9f6661425c2df32446f526470ad94ba603a6252192c9bb9e4b44395c441f26160b5b4e803f64d5e2b3e6de027cfd27d5d08ce
   languageName: node
   linkType: hard
 
@@ -5332,14 +5332,14 @@ __metadata:
     "@tailwindcss/vite": "npm:^4.3.5"
     "@types/node": "npm:^26.6.12"
     "@yarnpkg/sdks": "npm:^3.3.2"
-    bson: "npm:^7.3.3"
+    bson: "npm:^7.4.0"
     daisyui: "npm:^5.8.3"
     eslint: "npm:^10.17.0"
     eslint-plugin-solid: "npm:^0.20.1"
     eslint-plugin-tailwindcss: "npm:4.3.0"
     eslint-plugin-unicorn: "npm:^78.0.0"
     hono: "npm:^5.0.6"
-    mongodb: "npm:^7.7.0"
+    mongodb: "npm:^7.10.1"
     solid-js: "npm:^2.0.6"
     tailwindcss: "npm:^4.3.3"
     typescript: "npm:^6.0.3"
@@ -5361,12 +5361,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongodb@npm:^7.7.0":
-  version: 7.7.0
-  resolution: "mongodb@npm:7.7.0"
+"mongodb@npm:^7.10.1":
+  version: 7.10.1
+  resolution: "mongodb@npm:7.10.1"
   dependencies:
     "@mongodb-js/saslprep": "npm:^1.5.0"
-    bson: "npm:^7.3.2"
+    bson: "npm:^7.3.4"
     mongodb-connection-string-url: "npm:^7.0.2"
   peerDependencies:
     "@aws-sdk/credential-providers": ^3.806.0
@@ -5391,7 +5391,7 @@ __metadata:
       optional: true
     socks:
       optional: true
-  checksum: 10c0/1da73343caa716308e5ef7e2e2efe439f58e093384b6b3066c3bcf343a050a5ee776443a401056728b130a86a2b92f35bf5216ab4b4778cb8e06a950da30be33
+  checksum: 10c0/c337adea41e3d83913d3d2093bfb731bc7e03fb11f6ab12c8e2b1afa753e3be09aad1c1d178cf5c092f231ce20b91c19dfa07a3bdaf55d20e12f7d3fe2fd8eb4
   languageName: node
   linkType: hard
 

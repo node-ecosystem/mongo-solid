@@ -31,9 +31,9 @@
     "@solid-primitives/pagination": "^1.1.2",
     "@solidjs/web": "^2.0.6",
     "@speed-highlight/core": "^2.2.6",
-    "bson": "^7.3.3",
+    "bson": "^7.4.0",
     "hono": "^5.0.6",
-    "mongodb": "^7.7.0",
+    "mongodb": "^7.10.1",
     "solid-js": "^2.0.6"
   },
   "devDependencies": {
