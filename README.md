@@ -1,459 +1,131 @@
 # Mongo Solid
 
-[![npm version](https://badge.fury.io/js/mongo-express.svg)](https://www.npmjs.com/package/mongo-express) [![npm](https://img.shields.io/npm/dm/mongo-express.svg)](https://www.npmjs.com/package/mongo-express) [![GitHub stars](https://img.shields.io/github/stars/mongo-express/mongo-express.svg)](https://github.com/mongo-express/mongo-express/stargazers) [![Known Vulnerabilities](https://snyk.io/test/npm/name/badge.svg)](https://snyk.io/test/npm/mongo-express)
-[![Build Status](https://github.com/mongo-express/mongo-express/actions/workflows/standard-ci.yml/badge.svg?branch=master)](https://github.com/mongo-express/mongo-express/actions/workflows/standard-ci.yml)
+A web-based MongoDB admin interface built with [SolidJS](https://www.solidjs.com), [Hono](https://hono.dev), [Vike Lite](https://github.com/node-ecosystem/vike-lite), [Tailwind CSS](https://tailwindcss.com) and [daisyUI](https://daisyui.com). Pages are rendered on the server.
 
-A web-based MongoDB admin interface written in Node.js with SolidJS, TailwindCSS, daisyUI, Hono, Vike Lite and that supports SSR and PWA
+Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mongo-express) on a current stack. It keeps the `ME_CONFIG_*` environment variables of mongo-express, but only part of its features are ported so far: see [Not ported yet](#not-ported-yet).
+
+> [!WARNING]
+> Mongo Solid is a development tool. Whoever can reach it can read and change every database its connection string gives access to. Run it on a network you trust and read [Security](#security) before exposing it.
 
 ## Features
 
-- Connect to multiple databases
-- View/add/delete databases
-- View/add/rename/delete collections
-- View/add/update/delete documents
-- Export collections as JSON, NDJSON or CSV and import them back; NDJSON is the format of `mongoexport` and `mongoimport`
-- Preview audio/video/image assets inline in the collection view
-- Nested and/or large objects are collapsible for easy overview
-- Async on-demand loading of big document properties (>100KB default) to keep collection view fast
-- GridFS support - add/get/delete incredibly large files
-- Use BSON data types in documents
-- Mobile / Responsive - Works on small screens
-- Connect and authenticate to individual databases
-- Authenticate as admin to view all databases
-- Database blacklist/whitelist
-- Custom CA/TLS/SSL and CA validation disabling
-- Supports replica sets
-- OpenIdConnect Authentication
+- Browse databases, collections and documents
+- Create and delete databases; create, rename, compact and delete collections
+- Add, edit and delete documents in an editor with syntax highlighting, validated as you type
+- Write documents in MongoDB shell syntax: `ObjectId()`, `ISODate()`, `UUID()`, `NumberLong()` and the other BSON types
+- Search by a single field, by a `find` query with a projection, or with an aggregation pipeline
+- Sort by one or more columns and page through the results
+- Create and drop indexes
+- Export a collection or a search as JSON, NDJSON or CSV, and import those files back
+- Delete all the documents matching a search
+- Preview images, audio and video stored as data URIs; collapse nested values
+- Server, database and collection statistics, when connected as an admin
+- Read-only, no-delete and no-export modes
+- Optional password in production
+- Works on small screens
 
-## Screenshots
+## Requirements
 
-| Home Page | Database View | Collection View | Editing A Document
-| - | - | - | -
-| <img src="http://i.imgur.com/XiYhblA.png" title="Home Page showing databases"> | <img src="http://i.imgur.com/XWcIgY1.png" title="Viewing collections & buckets in a database" /> | <img src="https://imgur.com/UmGSr3x.png" title="Viewing documents in a collection" /> | <img src="https://imgur.com/lL38abn.png" title="Editing a document" /> |
+- Node.js 22.12 or later
+- [Yarn 4](https://yarnpkg.com), provided by Corepack (`corepack enable`)
+- A MongoDB server to connect to
 
-These screenshots are from version 0.30.40
-View the album for more screenshots: (server status, database views, etc..)
-[https://imgur.com/a/9vHsF](https://imgur.com/a/9vHsF)
-
-## Development
-
-To test or develop with the latest version (_master_ branch) you can install using this git repository:
+## Quick start
 
 ```sh
-  npm i mongo-solid@github:mongo-solid/mongo-solid
-  OR
-  yarn add mongo-solid@github:mongo-solid/mongo-solid
-  OR
-  pnpm add mongo-solid@github:mongo-solid/mongo-solid
+git clone https://github.com/node-ecosystem/mongo-solid.git
+cd mongo-solid
+corepack enable
+yarn install
 ```
 
-Copy config.default.js to config.js and edit the default property to fit your local environment
-
-**Run the development build using:**
+Create a `.env` file with the connection string. Without admin access it must name the database to open:
 
 ```sh
-  npm run start-dev
-  OR
-  yarn start-dev
-  OR
-  pnpm run start-dev
+ME_CONFIG_MONGODB_URL=mongodb://localhost:27017/mydb
 ```
 
-## Usage (npm / yarn / pnpm / CLI)
-
-_mongo-solid_ requires Node.js v22.12 or higher.
-
-**To install:**
+Start the development server and open <http://localhost:3000>:
 
 ```sh
-  npm i -g mongo-solid
-  OR
-  yarn add -g mongo-solid
-  OR
-  pnpm add -g mongo-solid
+yarn dev
 ```
 
-Or if you want to install a non-global copy:
+To list every database of the server and see its statistics, add `ME_CONFIG_MONGODB_ENABLE_ADMIN=true`. The user of the connection string needs the rights to list databases and read the server status.
+
+## Configuration
+
+Everything is configured with environment variables. The ones used most:
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_MONGODB_URL` | | MongoDB [connection string](https://www.mongodb.com/docs/manual/reference/connection-string/). Required. |
+| `ME_CONFIG_MONGODB_ENABLE_ADMIN` | `false` | List every database and show statistics. |
+| `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change and hide the controls for them. |
+| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions and hide the controls for them. |
+| `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. |
+| `ME_CONFIG_AUTH_COOKIE_ENABLED` | `false` | Ask for a password. Production only. |
+| `ME_CONFIG_AUTH_COOKIE_PASSWORD` | `mongo-solid-password` | The password. Set your own. |
+| `PORT` | `3000` | Port of the production server. |
+
+The full list, including TLS, is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+## Running in production
+
+Build the application, then start it. `yarn preview` runs the build with `NODE_ENV=production` and reads the variables from `.env`:
 
 ```sh
-  npm i mongo-solid
-  OR
-  yarn add mongo-solid
-  OR
-  pnpm add mongo-solid
+yarn build
+yarn preview
 ```
 
-By default `config.default.js` is used where the basic access authentication is `admin`:`pass`. This is obviously not safe, and there are warnings in the console.
-
-**To configure:**
-
-Copy `YOUR_PATH/node_modules/mongo-solid/config.default.js` into a new file called `YOUR_PATH/node_modules/mongo-solid/config.js`.
-
-_Note:_ YOUR_PATH will depend on your current OS user and system configuration. You can see it in the output text shown after executing npm install.
-
-Fill in your MongoDB connection details and any other options you want to change in `config.js`.
-
-**You will also need to create a .env file with the variables for your cookie and session secrets. Replace these values with randomly generated secrets:**
-
-```js
-  ME_CONFIG_SITE_COOKIESECRET: 'yourcookiesecret',
-  ME_CONFIG_SITE_SESSIONSECRET: 'yoursessionsecret',
-```
-
-**To run:**
+To take the variables from the environment instead of `.env`, start the server directly (shown for a POSIX shell; set `NODE_ENV` the way your shell does it otherwise):
 
 ```sh
-cd YOUR_PATH/node_modules/mongo-solid/ && node app.js
+NODE_ENV=production yarn node scripts/startServer.mjs
 ```
 
-or if you installed it globally, you can immediately start mongo-solid like this:
+Other ways to run it:
 
-```sh
-mongo-solid
-```
+- **Docker**: an image definition and Compose files are in [docker/](docker/DOCKER.md).
+- **Vercel**: the repository contains a `vercel.json` and the serverless entry `api/ssr.js`. Set the environment variables in the project settings.
 
-You can add some configuration options. Example:
+## Security
 
-```sh
-node app.js --url mongodb://127.0.0.1:27017
-```
+- **Without a password, access is open.** Anyone who can reach the server has the rights of the connection string.
+- **The password is only asked in production**, that is with `NODE_ENV=production`. `yarn dev` never asks for it.
+- **The password is a convenience, not a security boundary.** It is a single shared secret kept in a cookie, and its default value is public. Put Mongo Solid behind a VPN or a reverse proxy that authenticates users if it must be reachable from outside.
+- **The login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
+- **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.
+- **Read-only and no-delete are enforced by the server**, not only hidden in the interface. No-export only hides the buttons.
+- **Documents and queries are parsed, not executed.** Only values and the BSON constructors are accepted; other JavaScript is rejected.
 
-or:
+## Documentation
 
-```sh
-mongo-solid --URL mongodb://127.0.0.1:27017
-```
+- [Usage](docs/USAGE.md): searching, document syntax and BSON types, import and export, limitations
+- [Configuration](docs/CONFIGURATION.md): every environment variable
+- [Docker](docker/DOCKER.md): building the image and running it with Compose
+- [Development](docs/DEVELOPMENT.md): project layout, scripts, tests
 
-Configuration options:
-Option | Short | Description
-| - | - | -
-`--version` | `-V` | output the version number
-`--url <url>` | `-U <url>` | connection string url (`<url>` example: `mongodb://127.0.0.1:27017`)
-`--admin` | `-a` | enable authentication as admin
-`--port <port>` | `-p <port>` | listen on specified port (default `<port>` is `8081`)
-`--help` | `-h` | display help for command options
+## Not ported yet
 
-## Usage (Express 4 middleware)
+These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-**To mount as Express 4 middleware (see `node_modules/mongo-express/app.js`):**
+- Basic and OpenID Connect authentication
+- GridFS
+- Database whitelist and blacklist
+- Health check endpoint
+- Serving under a base URL, and HTTPS termination by the application
+- Configuring several connections (the server code handles them, but no variable declares them)
+- Choosing the number of documents per page (it is 10)
 
-```js
-  const mongo_express = require('mongo-express/lib/middleware')
-  const mongo_express_config = require('./mongo_express_config')
+Upstream changes to evaluate:
 
-  app.use('/mongo_express', mongo_express(mongo_express_config))
-```
+- [mongo-express#1809](https://github.com/mongo-express/mongo-express/pull/1809)
+- [mongo-express#1877](https://github.com/mongo-express/mongo-express/pull/1877)
 
-## Usage (Docker)
+Pull requests are welcome.
 
-Make sure you have a running [MongoDB container](https://hub.docker.com/_/mongo/) on a Docker network (`--network some-network` below) with `--name` or `--network-alias` set to `mongo`. Alternatively, set the connection string `ME_CONFIG_MONGODB_URL` to the proper connection for your MongoDB container on your Docker network.
+## License
 
-**Use [the Docker Hub image](https://hub.docker.com/_/mongo-express/):**
-
-```sh
-$ docker run -it --rm -p 8081:8081 --network some-network mongo-express
-```
-
-**Build from source:**
-
-Build an image from the project directory, then run the image.
-
-```sh
-$ docker build -t mongo-express .
-$ docker run -it --rm -p 8081:8081 --network some-network mongo-express
-```
-
-You can use the following [environment variables](https://docs.docker.com/reference/run/#env-environment-variables) to modify the container's configuration:
-
-| Name | Default | Description
-| - | - | -
-| `ME_CONFIG_MONGODB_URL` | `mongodb://admin:pass@localhost:27017/db?ssl=false` | MongoDB connection string. Should include admin username and password if you want to enable admin access to all databases and see server statistics. If admin access is not enabled, it should also include database name ([/defaultauthdb](https://www.mongodb.com/docs/manual/reference/connection-string/#connection-string-components)) to connect to.
-| `ME_CONFIG_MONGODB_ENABLE_ADMIN` | `false` | Enable administrator access. Send strings: `"true"` or `"false"`.
-| `ME_CONFIG_MONGODB_ALLOW_DISK_USE` | `false` | Remove the limit of 100 MB of RAM on each aggregation pipeline stage.
-| `ME_CONFIG_MONGODB_TLS` | `false` | Use TLS client certificate
-| `ME_CONFIG_MONGODB_TLS_ALLOW_CERTS` | `true` | Validate mongod server certificate against CA
-| `ME_CONFIG_MONGODB_TLS_CA_FILE` | | CA certificate File (.pem)
-| `ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE` | | TLS client certificate+key file (.pem)
-| `ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE_PASSWORD` | | TLS client certificate key file password (.pem)
-| `ME_CONFIG_MONGODB_TLS_CRL_FILE` | `` | TLS certificate revocation list file (.pem)
-| `ME_CONFIG_MONGODB_URL_FILE` | | File version of ME_CONFIG_MONGODB_URL
-| `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | `false` | This allow AWS DocumentDB compatibility (experimental)
-| `ME_CONFIG_SITE_BASEURL` | `/` | Set the express baseUrl to ease mounting at a subdirectory. Remember to include leading and trailing slash.
-| `ME_CONFIG_HEALTH_CHECK_PATH` | `/status` | Set the mongo express healthcheck path. Remember to add the forward slash at the start.
-| `ME_CONFIG_SITE_COOKIESECRET` | `` | String used by [cookie-parser middleware](https://www.npmjs.com/package/cookie-parser) to sign cookies.
-| `ME_CONFIG_SITE_SESSIONSECRET` | `` | String used to sign the session ID cookie by [express-session middleware](https://www.npmjs.com/package/express-session).
-| `ME_CONFIG_BASICAUTH_ENABLED` | `false` | Enable Basic Authentication. Send strings: `"true"` or `"false"`.
-| `ME_CONFIG_BASICAUTH_USERNAME` | | mongo-express web login name.
-| `ME_CONFIG_BASICAUTH_USERNAME_FILE` | `admin` | File version of `ME_CONFIG_BASICAUTH_USERNAME`
-| `ME_CONFIG_BASICAUTH_PASSWORD` | `pass` | mongo-express web login password.
-| `ME_CONFIG_BASICAUTH_PASSWORD_FILE` | | File version of `ME_CONFIG_BASICAUTH_PASSWORD`
-| `ME_CONFIG_OIDCAUTH_ENABLED` | `false` | Enable OpenIdConnect Authentication. Send strings: `"true"` or `"false"`.
-| `ME_CONFIG_OIDCAUTH_ISSUER` | | OAuth2 [Issuer](https://datatracker.ietf.org/doc/html/rfc8414#section-2). Root URL to the openidconnect metadata eg. `"<issuer>/.well-known/openid-configuration"`
-| `ME_CONFIG_OIDCAUTH_ISSUER_FILE` | | File version of `ME_CONFIG_OIDCAUTH_ISSUER`
-| `ME_CONFIG_OIDCAUTH_CLIENTID` | | OAuth2 ClientId. The client must be private and allowed to perform the Authorization Code Flow grant.
-| `ME_CONFIG_OIDCAUTH_CLIENTID_FILE` | | File version of `ME_CONFIG_OIDCAUTH_CLIENTID`
-| `ME_CONFIG_OIDCAUTH_CLIENTSECRET` | | OAuth2 Client Secret.
-| `ME_CONFIG_OIDCAUTH_CLIENTSECRET_FILE` | | File version of `ME_CONFIG_OIDCAUTH_CLIENTSECRET`
-| `ME_CONFIG_OIDCAUTH_SECRET` | | A random secret used by the library to init the Authorization Code Flow (required)
-| `ME_CONFIG_OIDCAUTH_SECRET_FILE` | | File version of `ME_CONFIG_OIDCAUTH_SECRET_FILE`
-| `ME_CONFIG_OIDCAUTH_BASEURL` | | OAuth2 base url. It's used to build the redirect URL eg. `"<base-url>/callback"`. If not specified `ME_CONFIG_SITE_BASEURL` will be used.
-| `ME_CONFIG_OIDCAUTH_BASEURL_FILE` | | File version of `ME_CONFIG_OIDCAUTH_BASEURL`
-| `ME_CONFIG_REQUEST_SIZE` | `50` | Used to configure maximum Mongo update payload size in MB. CRUD operations above this size will fail due to restrictions in [body-parser](https://www.npmjs.com/package/body-parser).
-| `ME_CONFIG_OPTIONS_READONLY` | `false` | if readOnly is true, components of writing are not visible. |
-| `ME_CONFIG_OPTIONS_FULLWIDTH_LAYOUT` | `false` | If set to true an alternative page layout is used utilizing full window width. |
-| `ME_CONFIG_OPTIONS_PERSIST_EDIT_MODE` | `false` | If set to true, remain on the same page after clicking on the Save button |
-| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | If noDelete is true, components of deleting are not visible. |
-| `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | If noExport is true, components of exporting are not visible. |
-| `ME_CONFIG_OPTIONS_CONFIRM_DELETE` | `false` | If confirmDelete is set to 'true', a modal for confirming deletion is displayed |
-| `ME_CONFIG_OPTIONS_COLLAPSIBLE_JSON` | `true` | If set to true, jsons will be displayed collapsible |
-| `ME_CONFIG_SITE_SSL_ENABLED` | `false` | Enable SSL. |
-| `ME_CONFIG_SITE_SSL_CRT_PATH` | | SSL certificate file. |
-| `ME_CONFIG_SITE_SSL_KEY_PATH` | | SSL key file. |
-| `ME_CONFIG_SITE_GRIDFS_ENABLED` | `false` | Enable gridFS to manage uploaded files. |
-| `ME_CONFIG_DOCUMENTS_PER_PAGE` | `10` | How many documents you want to see at once in collection view |
-| `PORT` | `8081` | port that mongo-express will run on. |
-| `VCAP_APP_HOST` | `localhost` | address that mongo-express will listen on for incoming connections. |
-
-**Example:**
-
-```sh
-docker run -it --rm \
-    --name mongo-express \
-    --network web_default \
-    -p 8081:8081 \
-    -e ME_CONFIG_BASICAUTH_ENABLED="true" \
-    -e ME_CONFIG_BASICAUTH_USERNAME="mongo-express-user" \
-    -e ME_CONFIG_BASICAUTH_PASSWORD="fairly-long-password" \
-    -e ME_CONFIG_MONGODB_URL="mongodb://some-mongo:27017" \
-    mongo-express
-```
-
-This example links to a container name typical of `docker-compose` and enables basic authentication in the UI.
-
-**To use:**
-
-The default port exposed from the container is 8081, so visit `http://localhost:8081` or whatever URL/port you entered into your config (if running standalone) or whatever `config.site.baseUrl` (if mounting as a middleware).
-
-### Using Docker Extensions:
-
-**Pre-requisite:**
-
-- Docker Desktop 4.15
-
-**Usage:**
-
-By using Mongo Express Docker Extension, it's easy to setup Mongo Express on Docker Desktop with [just one click](https://open.docker.com/extensions/marketplace?extensionId=saniewski/mongo-express-docker-extension).
-
-
-## Usage (IBM Cloud)
-
-**Deploy to IBM Cloud**
-
-Doing manually:
-
-- Git clone this repository
-- Create a new or use already created [MongoDB service](https://www.ibm.com/products/databases-for-mongodb)
-- Change the file `examples/ibm-cloud/manifest.yml` to fit your IBM Cloud app and service environment
-
-Doing automatically:
-
-- Click the button below to fork into IBM DevOps Services and deploy your own copy of this application on IBM Cloud
-
-[![Deploy to IBM Cloud](https://cloud.ibm.com/devops/setup/deploy/button_x2.png)](https://cloud.ibm.com/devops/setup/deploy?repository=https://github.com/mongo-express/mongo-express.git)
-
-Then, take the following action to customize to your environment:
-
-- Create your `config.js` file based on `config.default.js`
-  - Check if it is necessary to change the `dbLabel` according to the MongoDB service created
-  - Change the `basicAuth` properties, do not to keep the default values
-
-## Usage (OpenIdConnect Authentication)
-
-**Usage with the `mongo-express` package**
-
-If you install `mongo-express` as a *package*, install the `express-openid-connect` dependency:
-
-```sh
-yarn add express-openid-connect
-```
-
-**Setup the OAuth2 application**
-
-The current implementation supports OAuth2 Authorization Code Flow Grant, to make it work you need to setup a client on your Identity Provider, and pass the parameters to the application:
-
-```sh
-ME_CONFIG_OIDCAUTH_ENABLED=true
-ME_CONFIG_OIDCAUTH_BASEURL=https://<domain>/<base-url>
-ME_CONFIG_OIDCAUTH_ISSUER=<authority>
-ME_CONFIG_OIDCAUTH_CLIENTID=<client-id>
-ME_CONFIG_OIDCAUTH_CLIENTSECRET=<client-secret> # Optional
-ME_CONFIG_OIDCAUTH_SECRET=<random-generated-string>
-ME_CONFIG_SITE_COOKIESECRET=<client-secret>
-ME_CONFIG_SITE_BASEURL=/<base-url>
-```
-
-To register your client, you will need the application's redirect URI, which can be obtained by appending `/callback` to the application base URL: Eg. https://example.com/mongo-express/callback
-
-## Search
-
-- _Simple_ search takes the user provided fields (`key` & `value`) and prepares a MongoDB find() object, with projection set to `{}` so returns all columns.
-- _Advanced_ search passes the `find` and `projection` fields/objects straight into MongoDB `db.collection.find(query, projection)`. The `find` object is where your query happens, while the `projection` object determines which columns are returned.
-
-See [MongoDB db.collection.find()](https://www.mongodb.com/docs/manual/reference/method/db.collection.find/) documentation for examples and exact usage.
-
-## Planned features
-
-Pull Requests are always welcome! 💖
-
-## Limitations
-
-- Documents must have the `document._id` property to be edited
-- Binary BSON data type not tested
-
-## Unit Testing
-
-The tests in `test/` run on the Node.js built-in test runner (`node:test` and `node:assert`), straight from the TypeScript sources: no build, no MongoDB server and no extra dependency are needed. Node.js 22.18 or later is required.
-
-```sh
-  yarn test
-```
-
-A single file can be run with `yarn node --import ./test/register.mjs --test test/utils/queries.test.ts`, and the tests are linted with `yarn lint:test`.
-
-Tests marked `todo` describe known defects: they run and report why they fail, without failing the suite. Remove the `todo` option once the defect is fixed.
-
-## E2E Testing
-
-> We are currently trying to use Cypress, to open cypress use the command `cypress open`
-To instrument the code to allow the E2E coverage to run, please run this command: `yarn nyc instrument --compact=false lib instrumented`
-
-## Not Tested
-
-- Binary/BinData
-
-JSON documents are parsed through a javascript virtual machine, so **the web
-interface can be used for executing malicious javascript on a server**.
-
-**mongo-express should only be used privately for development purposes**.
-
-## BSON Data Types
-
-The following BSON data types are supported in the mongo-express document editor/viewer.
-
-**Native Javascript Types**
-
-Strings, numbers, lists, booleans, null, etc.
-
-All numbers in Javascript are 64-bit floating points.
-
-**ObjectID/ObjectId**
-
-    ObjectId()
-
-Creates a new Object ID type.
-
-    ObjectId(id)
-
-Use Object ID with the given 24-digit hexadecimal string.
-
-**ISODate**
-
-    ISODate()
-
-Creates a new ISODate object with the current time.
-
-`new Date()` can also be used (note the `new` keyword there).
-
-    ISODate(timestamp)
-
-Uses ISODate object with the given timestamp.
-
-**UUID**
-
-    UUID()
-
-Creates a new UUID v4.
-
-Can also be used `new UUID()` (note the `new` keyword there).
-
-    UUID(uuid)
-
-Uses UUID v4 with the given 24-digit hexadecimal string.
-
-Example: `UUID("dee11d4e-63c6-4d90-983c-5c9f1e79e96c")` or `UUID("dee11d4e63c64d90983c5c9f1e79e96c")`
-
-**DBRef/Dbref**
-
-    DBRef(collection, objectID)
-
-    DBRef(collection, objectID, database)
-
-Object ID is the ID string, not the ObjectId type.
-
-The database value is optional.
-
-**Timestamp**
-
-    Timestamp()
-
-Creates a new Timestamp object with a value of 0.
-
-    Timestamp(time, ordinal)
-
-Example: `Timestamp(ISODate(), 0)`.
-
-See [https://www.mongodb.com/docs/mongodb-shell/reference/data-types/#timestamp](https://www.mongodb.com/docs/mongodb-shell/reference/data-types/#timestamp) for more info about the Timestamp data type.
-
-**Code**
-
-    Code(code)
-
-Code can be a native Javascript function, or it can be a string.
-
-Specifying a scope/context is not supported.
-
-**MinKey**
-
-    MinKey()
-
-**MaxKey**
-
-    MaxKey()
-
-**Symbol**
-
-    Symbol(string)
-
-## Example Document
-
-Here is an example of a document which can be read/edited in mongo-express (media truncated for legibility):
-
-    {
-      "_id": ObjectId(),
-      "dates": {
-        "date": ISODate("2012-05-14T16:20:09.314Z"),
-        "new_date": ISODate(),
-        "alternative": new Date()
-      },
-      "photo": "data:image/jpeg;base64,/9j/4...",
-      "video": "data:video/webm;base64,GkXfo...",
-      "audio": "data:audio/ogg;base64,T2dnUw...",
-      "bool": true,
-      "string": "hello world!",
-      "list of numbers": [
-        123,
-        111e+87,
-        4.4,
-        -12345.765
-      ],
-      "reference": DBRef("collection", "4fb1299686a989240b000001"),
-      "ts": Timestamp(ISODate(), 1),
-      "minkey": MinKey(),
-      "maxkey": MaxKey(),
-      "func": Code(function() { alert('Hello World!') }),
-      "symbol": Symbol("test")
-    }
-
-TODO
-- https://github.com/mongo-express/mongo-express/pull/1809
-- https://github.com/mongo-express/mongo-express/pull/1877
+MIT. Mongo Solid is derived from [mongo-express](https://github.com/mongo-express/mongo-express).

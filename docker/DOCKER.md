@@ -1,28 +1,64 @@
-## Docker Build
-### Build Docker Image
+# Docker
+
+## Build the image
+
+From the root of the repository:
 
 ```sh
-docker build -t=mongo-solid -f docker/Dockerfile.local .
+docker build -t mongo-solid -f docker/Dockerfile.local .
 ```
 
-## Docker Compose
-### Start Docker Compose: MongoDB + mongo-solid
+## Run it
+
 ```sh
-cd docker && docker compose up
-OR
+docker run --rm -p 3000:3000 -e ME_CONFIG_MONGODB_URL=mongodb://<host>:27017 mongo-solid
+```
+
+Then open <http://localhost:3000>.
+
+The image sets these defaults, which `-e` overrides:
+
+| Name | Value in the image |
+| - | - |
+| `NODE_ENV` | `production` |
+| `PORT` | `3000` |
+| `ME_CONFIG_MONGODB_URL` | `mongodb://mongo-db:27017` |
+| `ME_CONFIG_MONGODB_ENABLE_ADMIN` | `true` |
+
+Every other variable is described in [CONFIGURATION.md](../docs/CONFIGURATION.md).
+
+> [!WARNING]
+> The image asks for no password. Anyone who can reach the published port has full access to the databases. To ask for one, set `ME_CONFIG_AUTH_COOKIE_ENABLED=true` and `ME_CONFIG_AUTH_COOKIE_PASSWORD`, and read [Security](../README.md#security): the login only works over HTTPS or on `localhost`.
+
+Admin access is on by default, so the user of the connection string must be allowed to list the databases. Otherwise set `ME_CONFIG_MONGODB_ENABLE_ADMIN=false` and name a database in the connection string.
+
+## Docker Compose
+
+Both files use the image built above.
+
+### MongoDB and Mongo Solid
+
+```sh
 docker compose -f docker/docker-compose.yml up
 ```
 
-### Start Docker Compose: mongo-solid
+This starts a MongoDB container named `mongo-db` and Mongo Solid connected to it.
+
+### Mongo Solid only
+
 ```sh
-cd docker && docker compose -f docker-compose.single.yml up
-OR
 docker compose -f docker/docker-compose.single.yml up
 ```
 
-## Settings
-### Set the Port of mongo-solid App and EXPOSE in Dockerfile
-At the build of Dockefile, change the **port** (default is _3000_):
+Edit `ME_CONFIG_MONGODB_URL` in `docker/docker-compose.single.yml` to point at your MongoDB server, and add the other variables you need under `environment`.
+
+## Change the port
+
+The port is 3000. To build an image listening on another one:
+
 ```sh
-docker build -t=mongo-solid -f docker/Dockerfile.local --build-arg PORT=8081 .
+docker build -t mongo-solid -f docker/Dockerfile.local --build-arg PORT=8081 .
+docker run --rm -p 8081:8081 -e ME_CONFIG_MONGODB_URL=mongodb://<host>:27017 mongo-solid
 ```
+
+The Compose files publish port 3000: change their `ports` to match.
