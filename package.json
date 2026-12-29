@@ -20,7 +20,8 @@
     "build:server": "BUILD_TARGET=server vite build",
     "prod": "NODE_ENV=production node dist/server/index.mjs",
     "preview": "NODE_ENV=production node --env-file=.env scripts/startServer.mjs",
-    "lint": "eslint src/**/*.{ts,tsx} test/**/*.ts *.ts",
+    "lint": "eslint src/**/*.{ts,tsx} *.ts",
+    "lint:test": "eslint test/**/*.ts",
     "test": "node --import ./test/register.mjs --test \"test/**/*.test.ts\"",
     "od": "yarn outdated"
   },

@@ -317,7 +317,7 @@ The tests in `test/` run on the Node.js built-in test runner (`node:test` and `n
   yarn test
 ```
 
-A single file can be run with `yarn node --import ./test/register.mjs --test test/utils/queries.test.ts`.
+A single file can be run with `yarn node --import ./test/register.mjs --test test/utils/queries.test.ts`, and the tests are linted with `yarn lint:test`.
 
 Tests marked `todo` describe known defects: they run and report why they fail, without failing the suite. Remove the `todo` option once the defect is fixed.
 
