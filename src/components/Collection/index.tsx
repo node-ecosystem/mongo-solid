@@ -82,7 +82,7 @@ const CollectionPage: Component<DataCollection> = () => {
     // document.querySelector('#back-to-top-anchor')!.scrollIntoView({ behavior: 'smooth', block: 'center' })
     const query = {
       ...search(),
-      ...page && { page }
+      ...(page && { page })
     } as QueryParameter
     if (sort || column) {
       query.sort = sort || getNewSortQp(column!)

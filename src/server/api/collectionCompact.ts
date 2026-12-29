@@ -3,16 +3,15 @@ import { HTTPException } from 'hono/http-exception'
 import { connectClient } from '@/server/db'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 
-type ResultCompact = {
-  session: {
-    success: boolean
-  }
-}
-
 export default async function collectionCompact({ database, collection }: {
   database: string
   collection: string
 }) {
+  type ResultCompact = {
+    session: {
+      success: boolean
+    }
+  }
   await connectClient()
   const { error } = checkDatabaseCollection(database, collection)
   if (error) throw new HTTPException(404, { message: error })

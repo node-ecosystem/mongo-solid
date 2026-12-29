@@ -19,7 +19,7 @@ const getLineDelta = (line: string): number => {
 const KEY_RE = /^\s*(?:(['"])((?:(?!\1)[^\\]|\\.)*)\1|([$\w][\w$]*))\s*:/
 
 const getEntryKeyName = (entryText: string, fallbackIndex: number): string => {
-  const match = entryText.match(KEY_RE)
+  const match = KEY_RE.exec(entryText)
   return match?.[2] ?? match?.[3] ?? `__entry_${fallbackIndex}__`
 }
 

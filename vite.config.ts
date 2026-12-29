@@ -17,7 +17,7 @@ export default defineConfig(async ({ mode }) => {
         serverEntry: 'server/index.ts'
       }),
       vikeLiteSolid(),
-      ...process.env.NODE_ENV === 'production' ? [
+      ...(process.env.NODE_ENV === 'production' ? [
         (await import('vite-plugin-pwa')).VitePWA({
           registerType: 'autoUpdate', // Automatically updates the service worker
           devOptions: {
@@ -44,7 +44,7 @@ export default defineConfig(async ({ mode }) => {
             return environment.name === 'client'
           }
         }))
-      ] : []
+      ] : [])
     ],
     server: {
       port: 3000

@@ -13,7 +13,7 @@ export const bytesToSize = (bytes?: number): string => {
   if (!bytes || bytes < 0) return '0 Bytes'
   const i = Math.floor(Math.log(bytes) / Math.log(BASE))
   const value = bytes / BASE ** i
-  const formatted = i === 0 ? value.toString() : value.toFixed(2)
+  const formatted = i === 0 ? String(value) : value.toFixed(2)
   return `${formatted.replace(/\.00$/, '')} ${SIZE_UNITS[i]}`
 }
 
