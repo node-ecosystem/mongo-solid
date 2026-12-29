@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { afterEach, beforeEach, describe, it, mock } from 'node:test'
+
+import { MongoClient } from 'mongodb'
+
+import config from '@/server/config'
+import { connectClient } from '@/server/db'
+
+type Databases = { [database: string]: string[] }
+
+const fakeClient = (defaultDatabase: string, databases: Databases) => ({
+  db: (name = defaultDatabase) => ({
+    databaseName: name,
+    listCollections: () => ({ toArray: async () => databases[name].map((collection) => ({ name: collection })) }),
+    admin: () => ({ listDatabases: async () => ({ databases: Object.keys(databases).map((database) => ({ name: database })) }) })
+  })
+})
+
+const originalConnections = config.mongodb
+const setConnections = (mongodb: unknown) => {
+  (config as { mongodb: unknown }).mongodb = mongodb
+}
+
+describe('connectClient', () => {
+  // What each host of a connection string serves; any other host refuses the connection
+  let hosts: { [host: string]: Databases }
+  let connect: ReturnType<typeof mock.method>
+
+  beforeEach(() => {
+    hosts = {
+      hosta: { sales: ['b2', 'B1', 'a3'], archive: ['old'] },
+      hostb: { orders: ['items'] }
+    }
+    connect = mock.method(MongoClient, 'connect', async (connectionString: string) => {
+      const { hostname, pathname } = new URL(connectionString)
+      if (!hosts[hostname]) throw new Error('connect ECONNREFUSED')
+      return fakeClient(pathname.slice(1), hosts[hostname])
+    })
+  })
+
+  afterEach(() => {
+    mock.restoreAll()
+    setConnections(originalConnections)
+    Reflect.deleteProperty(globalThis, 'mongo')
+  })
+
+  it('exposes the database of the connection string with its collections sorted', async () => {
+    setConnections({ connectionString: 'mongodb://hosta/sales' })
+
+    await connectClient()
+
+    assert.deepEqual(globalThis.mongo.databases, ['sales'])
+    assert.deepEqual(globalThis.mongo.collections, { sales: ['a3', 'B1', 'b2'] })
+  })
+
+  it('exposes every database of the server when admin is on', async () => {
+    setConnections({ connectionString: 'mongodb://hosta/sales', admin: true })
+
+    await connectClient()
+
+    assert.deepEqual(globalThis.mongo.databases, ['archive', 'sales'])
+  })
+
+  // With several connections two servers may hold a database of the same name
+  it('prefixes the databases with the name of their connection when there are several', async () => {
+    setConnections([
+      { connectionString: 'mongodb://hosta/sales', connectionName: 'primary' },
+      { connectionString: 'mongodb://hostb/orders' }
+    ])
+
+    await connectClient()
+
+    assert.deepEqual(globalThis.mongo.databases, ['connection1_orders', 'primary_sales'])
+    assert.deepEqual(globalThis.mongo.collections.connection1_orders, ['items'])
+  })
+
+  it('connects once, then only refreshes the databases and collections', async () => {
+    setConnections({ connectionString: 'mongodb://hosta/sales' })
+
+    await connectClient()
+    hosts.hosta.sales.push('created')
+    await connectClient()
+
+    assert.equal(connect.mock.callCount(), 1)
+    assert.deepEqual(globalThis.mongo.collections.sales, ['a3', 'B1', 'b2', 'created'])
+  })
+
+  it('refuses a connection without a connection string', async () => {
+    setConnections({ connectionString: undefined })
+
+    await assert.rejects(connectClient, /Missing connectionString for connection 0/)
+  })
+
+  for (const connectionString of ['mongodb://user:s3cret@down:27017/db', 'mongodb+srv://user:s3cret@down.example.com/db']) {
+    it(`does not log the password of ${connectionString} when the connection fails`, async () => {
+      const logged = mock.method(console, 'error', () => {})
+      setConnections({ connectionString })
+
+      await assert.rejects(connectClient, /ECONNREFUSED/)
+
+      const output = logged.mock.calls.flatMap(({ arguments: args }) => args).join(' ')
+      assert.match(output, /user:\*{4}@down/)
+      assert.ok(!output.includes('s3cret'))
+    })
+  }
+})

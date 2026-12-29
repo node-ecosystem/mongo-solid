@@ -309,6 +309,18 @@ Pull Requests are always welcome! 💖
 - Documents must have the `document._id` property to be edited
 - Binary BSON data type not tested
 
+## Unit Testing
+
+The tests in `test/` run on the Node.js built-in test runner (`node:test` and `node:assert`), straight from the TypeScript sources: no build, no MongoDB server and no extra dependency are needed. Node.js 22.18 or later is required.
+
+```sh
+  yarn test
+```
+
+A single file can be run with `yarn node --import ./test/register.mjs --test test/utils/queries.test.ts`.
+
+Tests marked `todo` describe known defects: they run and report why they fail, without failing the suite. Remove the `todo` option once the defect is fixed.
+
 ## E2E Testing
 
 > We are currently trying to use Cypress, to open cypress use the command `cypress open`
