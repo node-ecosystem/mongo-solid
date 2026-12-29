@@ -59,7 +59,7 @@ const IndexTable: Component<{
                 <Show when={!props.data.options.noDelete && !props.data.options.readOnly}>
                   <td>
                     <button
-                      class="btn w-full bg-red-700 py-0.5 btn-sm"
+                      class="btn w-full bg-red-700 py-0.5 text-white btn-sm"
                       onClick={async () => {
                         const response = await apiCall(
                           '/api/collectionDeleteIndex',

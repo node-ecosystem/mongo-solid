@@ -1,6 +1,7 @@
 import { type Component, Show } from 'solid-js'
 import { useData, useUrl } from 'vike-lite-solid'
 
+import StatsHint from '@/components/common/StatsHint'
 import StatsTable from '@/components/common/StatsTable'
 import ShowCollections from './ShowCollections'
 
@@ -10,10 +11,8 @@ const DatabasePage: Component<DataDB> = () => {
   const url = useUrl()
 
   return (
-    <div class="p-1">
-      <h4>Viewing Database: <strong>{data.selectedDatabase}</strong></h4>
-
-      <div class="divider m-1.5" />
+    <div>
+      <h1 class="py-2 text-2xl wrap-anywhere">Viewing Database: <b>{data.selectedDatabase}</b></h1>
 
       <ShowCollections query={data.options.noExport ? undefined : Object.fromEntries(new URLSearchParams(url().search)) as QueryParameter} data={data} setData={setData} />
 
@@ -22,15 +21,7 @@ const DatabasePage: Component<DataDB> = () => {
       {/* TODO Create GridFS Bucket */}
 
       <div class="mb-2">
-        <Show
-          when={data.stats}
-          fallback={(
-            <>
-              <h4>Database Stats</h4>
-              Turn on admin in <b>config.js</b> to view database stats!
-            </>
-          )}
-        >
+        <Show when={data.stats} fallback={<StatsHint label="Database statistics" />}>
           <div class="my-2 overflow-x-auto rounded-box border border-base-300">
             <StatsTable label="Database Stats" fields={data.stats!} />
           </div>

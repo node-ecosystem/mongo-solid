@@ -43,22 +43,26 @@ const SaveDialog: Component<{
 
           <form onSubmit={(event) => event.preventDefault()  /* Disable page reload after submit */}>
             <Show when={props.message}>
-              <div class="m-2">
-                <p class="text-sm">{props.message}</p>
-              </div>
+              <p class="py-2 text-sm">{props.message}</p>
             </Show>
 
-            <CodeEditor
-              value={code()}
-              readOnly={false}
-              onChange={(newCode) => {
-                setCode(newCode)
-                validations.add(async () => setIsCodeValid(!(await isValidInsertDocument(newCode)).error))
-              }}
-              onSave={handleSave}
-            />
+            <div class="py-2">
+              <CodeEditor
+                value={code()}
+                readOnly={false}
+                onChange={(newCode) => {
+                  setCode(newCode)
+                  validations.add(async () => setIsCodeValid(!(await isValidInsertDocument(newCode)).error))
+                }}
+                onSave={handleSave}
+              />
+            </div>
 
-            <div class="m-2">
+            <div class="modal-action items-center">
+              <span class="mr-auto text-xs opacity-60">Ctrl+Enter saves</span>
+
+              <button class="btn" type="button" onClick={() => dialogRef.close()}>Cancel</button>
+
               <button
                 class="btn bg-green-500 py-0.5"
                 type="submit"

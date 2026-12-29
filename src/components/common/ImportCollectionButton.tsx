@@ -8,6 +8,8 @@ const ImportCollectionButton: Component<{
   collection: string
   data: DataDB | DataCollection
   setData: StoreSetter<any>
+  // Show only the icon on small screens
+  compact?: boolean
 }> = (props) => {
   const onChange: JSX.ChangeEventHandlerUnion<HTMLInputElement, Event> = async (event) => {
     event.preventDefault()
@@ -36,14 +38,13 @@ const ImportCollectionButton: Component<{
     <form id="fileinfo" name="fileinfo" enctype="multipart/form-data" method="post">
       <label
         for={`file-input-${props.collection}`}
-        class="btn w-full bg-yellow-600 btn-sm"
-        title="JSON array, NDJSON (.ndjson, .jsonl) or CSV"
+        class="btn w-full bg-yellow-600 whitespace-nowrap btn-sm"
+        title="Import a JSON array, NDJSON (.ndjson, .jsonl) or CSV file"
+        aria-label="Import JSON/CSV"
       >
         <IconImport />
 
-        <p>
-          Import <span class="whitespace-nowrap">JSON/CSV</span>
-        </p>
+        <p class={props.compact ? 'hidden sm:block' : undefined}>Import JSON/CSV</p>
       </label>
 
       <input

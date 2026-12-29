@@ -17,6 +17,10 @@ const ShowCollections: Component<{
     <div class="my-2 rounded-box border border-base-300">
       <CreateCollection data={props.data} setData={props.setData} />
 
+      <Show when={props.data.collections.length === 0}>
+        <p class="p-6 text-center text-base-content/60">This database has no collections.</p>
+      </Show>
+
       <table class="table">
         <tbody>
           <For each={props.data.collections}>
@@ -24,10 +28,14 @@ const ShowCollections: Component<{
               return (
                 <tr>
                   <td class="p-0.5">
-                    <a class="btn w-full bg-green-600 btn-sm" href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}>
+                    <a
+                      class="btn w-full bg-green-600 whitespace-nowrap btn-sm"
+                      href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}
+                      aria-label={`View ${collection}`}
+                    >
                       <IconVisibility />
 
-                      View
+                      <span class="hidden sm:inline">View</span>
                     </a>
                   </td>
 
@@ -40,18 +48,20 @@ const ShowCollections: Component<{
                         query={props.query!}
                         data={props.data}
                         setData={props.setData}
+                        compact
                       />
                     </td>
                   </Show>
 
                   <Show when={!props.data.options.readOnly}>
                     <td class="p-0.5">
-                      <ImportCollectionButton collection={collection} data={props.data} setData={props.setData} />
+                      <ImportCollectionButton collection={collection} data={props.data} setData={props.setData} compact />
                     </td>
                   </Show>
 
-                  <td class="p-0.5">
-                    <a class="btn w-full" href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}>
+                  {/* The name takes the room left, and wraps instead of spilling over its neighbours */}
+                  <td class="w-full p-0.5">
+                    <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}>
                       <h6>{collection}</h6>
                     </a>
                   </td>
@@ -65,6 +75,7 @@ const ShowCollections: Component<{
                         label="Delete"
                         fullWidth
                         enableInput
+                        compact
                         handleDelete={() => apiCall(
                           '/api/collectionDelete',
                           { database: props.data.selectedDatabase, collection },

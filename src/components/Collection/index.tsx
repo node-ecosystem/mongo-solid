@@ -8,6 +8,7 @@ import DeleteDialog from '@/components/common/DeleteDialog'
 import ExportCollectionButton from '@/components/common/ExportCollectionButton'
 import ImportCollectionButton from '@/components/common/ImportCollectionButton'
 import CompactCollectionButton from './CompactCollectionButton'
+import StatsHint from '@/components/common/StatsHint'
 import StatsTable from '@/components/common/StatsTable'
 import apiCall from '@/components/common/functions/apiCall'
 import SearchDocuments from './SearchDocuments'
@@ -117,7 +118,7 @@ const CollectionPage: Component<DataCollection> = () => {
   }
 
   const PaginationBoxComponent: Component = () => (
-    <Show when={pages() !== 1}>
+    <Show when={pages() > 1}>
       <div class="flex justify-center p-1.5">
         <div class="flex">
           <For each={paginationProps()}>
@@ -211,52 +212,59 @@ const CollectionPage: Component<DataCollection> = () => {
 
   return (
     <div>
-      <h1 class="pb-2 text-2xl">Viewing Collection: <b>{data.selectedCollection}</b></h1>
+      <h1 class="py-2 text-2xl wrap-anywhere">Viewing Collection: <b>{data.selectedCollection}</b></h1>
 
       <SearchDocuments data={data} />
 
       <Show when={!data.options.readOnly}>
-        <div class="my-1 flex">
-          <div class="mr-2">
-            <SaveDialog
-              title="Add Document"
-              label="New Document"
-              template={DOC_STRING_TEMPLATE_DOCUMENT}
-              handleSave={handleSaveAddDocument}
-            />
-          </div>
+        <div class="my-1 flex flex-wrap gap-2">
+          <SaveDialog
+            title="Add Document"
+            label="New Document"
+            template={DOC_STRING_TEMPLATE_DOCUMENT}
+            handleSave={handleSaveAddDocument}
+          />
 
-          <div class="mr-2">
-            <SaveDialog
-              title="Add Index"
-              message="A document that contains the field and value pairs where the field is the index key. 1 for an ascending and -1 for a descending index."
-              label="New Index"
-              template={DOC_STRING_TEMPLATE_INDEX}
-              handleSave={handleSaveAddIndex}
-            />
-          </div>
-        </div>
-
-        <div class="my-2">
-          <DeleteDialog
-            title="Delete All Documents"
-            message={`Are you sure you want to delete all ${data.count} documents?`}
-            label={`Delete all ${data.count} documents retrieved`}
-            handleDelete={handleSaveDeleteAllDocuments}
+          <SaveDialog
+            title="Add Index"
+            message="A document that contains the field and value pairs where the field is the index key. 1 for an ascending and -1 for a descending index."
+            label="New Index"
+            template={DOC_STRING_TEMPLATE_INDEX}
+            handleSave={handleSaveAddIndex}
           />
         </div>
+
+        <Show when={data.count > 0}>
+          <div class="my-2">
+            <DeleteDialog
+              title="Delete All Documents"
+              message={`Are you sure you want to delete all ${data.count} documents?`}
+              label={`Delete all ${data.count} documents retrieved`}
+              handleDelete={handleSaveDeleteAllDocuments}
+            />
+          </div>
+        </Show>
       </Show>
 
       <PaginationBoxComponent />
 
-      <div class="my-2 overflow-x-auto rounded-box border border-base-300">
-        <DocumentList
-          columnsHeader={columnsHeader()}
-          doQuery={doQuery}
-          data={data}
-          setData={setData}
-        />
-      </div>
+      <Show
+        when={data.docs.length > 0}
+        fallback={(
+          <p class="my-2 rounded-box border border-base-300 p-6 text-center text-base-content/60">
+            {search().key || search().query ? 'No documents match this search.' : 'This collection is empty.'}
+          </p>
+        )}
+      >
+        <div class="my-2 overflow-x-auto rounded-box border border-base-300">
+          <DocumentList
+            columnsHeader={columnsHeader()}
+            doQuery={doQuery}
+            data={data}
+            setData={setData}
+          />
+        </div>
+      </Show>
 
       <PaginationBoxComponent />
 
@@ -264,89 +272,72 @@ const CollectionPage: Component<DataCollection> = () => {
         <RenameCollection data={data} setData={setData} />
       </Show>
 
-      <table class="table">
-        <thead>
-          <tr>
-            <td>
-              <h6><b>Operations</b></h6>
-            </td>
-          </tr>
-        </thead>
+      <h6 class="px-2 py-3 font-extrabold text-base-content/60">Operations</h6>
 
-        <tbody>
-          <tr>
-            <Show when={!data.options.noExport}>
-              <td class="p-0.5">
-                <ExportCollectionButton
-                  label="Export JSON"
-                  url="/api/collectionExport"
-                  collection={data.selectedCollection}
-                  query={search()}
-                  data={data}
-                  setData={setData}
-                />
-              </td>
+      {/* Each button takes an equal share of the row, and they wrap on small screens */}
+      <div class="flex flex-wrap gap-1 *:min-w-36 *:flex-1">
+        <Show when={!data.options.noExport}>
+          <div>
+            <ExportCollectionButton
+              label="Export JSON"
+              url="/api/collectionExport"
+              collection={data.selectedCollection}
+              query={search()}
+              data={data}
+              setData={setData}
+            />
+          </div>
 
-              <td class="p-0.5">
-                <ExportCollectionButton
-                  label="Export NDJSON"
-                  url="/api/collectionExportNdjson"
-                  collection={data.selectedCollection}
-                  query={search()}
-                  data={data}
-                  setData={setData}
-                />
-              </td>
+          <div>
+            <ExportCollectionButton
+              label="Export NDJSON"
+              url="/api/collectionExportNdjson"
+              collection={data.selectedCollection}
+              query={search()}
+              data={data}
+              setData={setData}
+            />
+          </div>
 
-              <td class="p-0.5">
-                <ExportCollectionButton
-                  label="Export CSV"
-                  url="/api/collectionExportCsv"
-                  collection={data.selectedCollection}
-                  query={search()}
-                  data={data}
-                  setData={setData}
-                />
-              </td>
-            </Show>
+          <div>
+            <ExportCollectionButton
+              label="Export CSV"
+              url="/api/collectionExportCsv"
+              collection={data.selectedCollection}
+              query={search()}
+              data={data}
+              setData={setData}
+            />
+          </div>
+        </Show>
 
-            <Show when={!data.options.readOnly}>
-              <td class="p-0.5">
-                <ImportCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
-              </td>
+        <Show when={!data.options.readOnly}>
+          <div>
+            <ImportCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
+          </div>
 
-              <td class="p-0.5">
-                <CompactCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
-              </td>
-            </Show>
+          <div>
+            <CompactCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
+          </div>
+        </Show>
 
-            <Show when={!data.options.noDelete}>
-              <td class="p-0.5">
-                <DeleteDialog
-                  title="Delete Collection"
-                  message="Be careful! You are about to delete the collection (all documents will be deleted)"
-                  value={data.selectedCollection}
-                  label="Delete"
-                  fullWidth
-                  enableInput
-                  handleDelete={handleSaveDeleteCollection}
-                />
-              </td>
-            </Show>
-          </tr>
-        </tbody>
-      </table>
+        <Show when={!data.options.noDelete}>
+          <div>
+            <DeleteDialog
+              title="Delete Collection"
+              message="Be careful! You are about to delete the collection (all documents will be deleted)"
+              value={data.selectedCollection}
+              label="Delete"
+              fullWidth
+              enableInput
+              handleDelete={handleSaveDeleteCollection}
+            />
+          </div>
+        </Show>
+      </div>
 
       <div class="mb-2">
-        <Show
-          when={data.stats}
-          fallback={(
-            <>
-              <h4>Collection Stats</h4>
-              Turn on admin in <b>config.js</b> to view collection stats!
-            </>
-          )}
-        >
+        <Show when={data.stats} fallback={<StatsHint label="Collection statistics and indexes" />}>
           <div class="my-2 overflow-x-auto rounded-box border border-base-300">
             <StatsTable label="Collection Stats" fields={data.stats} />
           </div>

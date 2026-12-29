@@ -24,12 +24,13 @@ const SearchSimple: Component<{
   const [selectedType, setSelectedType] = createSignal<TypeMapKeys>(() => props.data.queryParameters.type ?? 'O')
 
   return (
-    <div class="flex flex-row gap-2">
+    <div class="flex flex-wrap gap-2">
       <input
         // TODO add validation for key
         type="text"
         placeholder="Key"
-        class="input"
+        aria-label="Key"
+        class="input min-w-32 flex-1"
         value={inputKey()}
         onKeyUp={(event) => {
           if (event.key === 'Enter') {
@@ -44,7 +45,8 @@ const SearchSimple: Component<{
       <input
         type="text"
         placeholder="Value"
-        class="input"
+        aria-label="Value"
+        class="input min-w-32 flex-1"
         value={inputValue()}
         onKeyUp={(event) => {
           if (event.key === 'Enter') {
@@ -57,7 +59,8 @@ const SearchSimple: Component<{
       />
 
       <select
-        class="list select"
+        class="select min-w-32 flex-1"
+        aria-label="Type of the value"
         value={selectedType()}
         onKeyUp={(event) => {
           if (event.key === 'Enter') {

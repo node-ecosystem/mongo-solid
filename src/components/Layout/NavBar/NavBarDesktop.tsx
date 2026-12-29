@@ -5,7 +5,8 @@ import MenuList from './MenuList'
 
 const NavBarDesktop: Component<{ data: DataLayout }> = (props) => {
   return (
-    <div class="flex items-center gap-x-2 px-8 py-1">
+    // Same side padding as the Layout
+    <div class="flex items-center gap-x-2 px-24 py-1">
       <Brand data={props.data} />
 
       <MenuList data={props.data} />

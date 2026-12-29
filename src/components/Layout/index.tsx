@@ -7,6 +7,7 @@ import { useData } from 'vike-lite-solid'
 
 import NavBar from './NavBar'
 import Alerts from './Alerts'
+import Login from './Login'
 import { useManagerAuth } from '../utils/hooks/useManagerAuth'
 
 export const Layout: ParentComponent = (props) => {
@@ -19,6 +20,7 @@ export const Layout: ParentComponent = (props) => {
         <NavBar data={data} />
       </header>
 
+      {/* Same side padding as the nav bar (NavBarDesktop), so the content lines up with it */}
       <div class="px-24">
         <div class="max-w-7xl">
           {/*
@@ -38,18 +40,7 @@ export const Layout: ParentComponent = (props) => {
   )
 
   return (
-    <Show when={!data.options.auth.enabled || isAuthorized()} fallback={
-      <label>
-        <span class="label">Insert Auth Password</span>
-
-        <input
-          type="password"
-          class="input m-2"
-          placeholder="Insert Password"
-          onKeyDown={(event) => { if (event.key === 'Enter') login(event.currentTarget.value) }}
-        />
-      </label>
-    }>
+    <Show when={!data.options.auth.enabled || isAuthorized()} fallback={<Login login={login} />}>
       <App />
     </Show>
   )

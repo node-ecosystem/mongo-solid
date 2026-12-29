@@ -20,7 +20,7 @@ const SearchDocuments: Component<{
         <For each={Object.keys(SEARCH_LABELS)}>{(label, index) => (
           <a
             role="tab"
-            class={`tab ${activeTab() === index() ? ' tab-active bg-blue-500' : 'bg-neutral-600 hover:bg-blue-300'}`}
+            class={`tab ${activeTab() === index() ? ' tab-active bg-blue-500' : 'bg-base-300 hover:bg-blue-300'}`}
             onClick={() => setActiveTab(index())}
           >
             <IconSearch />
@@ -35,7 +35,7 @@ const SearchDocuments: Component<{
           {(content, index) => (
             <div
               role="tabpanel"
-              class={`tab-content rounded-r-lg rounded-b-lg bg-zinc-800 px-6 py-4 ${activeTab() === index() ? 'block' : 'hidden'}`}
+              class={`tab-content rounded-r-lg rounded-b-lg bg-base-200 px-2 py-3 sm:px-6 sm:py-4 ${activeTab() === index() ? 'block' : 'hidden'}`}
             >
               {content}
             </div>

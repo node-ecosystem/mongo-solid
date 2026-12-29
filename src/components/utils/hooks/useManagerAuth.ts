@@ -6,7 +6,8 @@ import { HEADERS } from '../getHeaders'
 export function useManagerAuth(isAuthorizedByServer: () => boolean) {
   const [isAuthorized, setIsAuthorized] = createSignal(isAuthorizedByServer)
 
-  const login = async (value: string) => {
+  // Resolves with what went wrong, or with nothing once logged in
+  const login = async (value: string): Promise<string | undefined> => {
     try {
       const res = await fetch('/api/login', {
         method: 'POST',
@@ -17,13 +18,14 @@ export function useManagerAuth(isAuthorizedByServer: () => boolean) {
       if (res.ok) {
         setIsAuthorized(true)
         await reload()
-      } else {
-        alert('Invalid Password')
-        setIsAuthorized(false)
+        return
       }
+      setIsAuthorized(false)
+      return 'Wrong password'
     } catch (error) {
       console.error('Login failed', error)
       setIsAuthorized(false)
+      return 'The server could not be reached. Try again.'
     }
   }
 

@@ -10,9 +10,11 @@ const ExportCollectionButton: Component<{
   query: QueryParameter
   data: DataDB | DataCollection
   setData: StoreSetter<any>
+  // Show only the icon on small screens
+  compact?: boolean
 }> = (props) => {
   return (
-    <button class="btn w-full bg-yellow-600 btn-sm" onClick={async () => {
+    <button class="btn w-full bg-yellow-600 whitespace-nowrap btn-sm" title={props.label} aria-label={props.label} onClick={async () => {
       const response = await apiCall(
         props.url,
         {
@@ -40,7 +42,7 @@ const ExportCollectionButton: Component<{
     }}>
       <IconExport />
 
-      {props.label}
+      <span class={props.compact ? 'hidden sm:inline' : undefined}>{props.label}</span>
     </button>
   )
 }

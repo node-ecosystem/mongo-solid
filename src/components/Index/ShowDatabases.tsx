@@ -19,15 +19,16 @@ const ShowDatabases: Component<{
             {(database) => (
               <tr>
                 <td class="p-0.5">
-                  <a class="btn w-full bg-green-600 btn-sm" href={`/db/${encodeURIComponent(database)}`}>
+                  <a class="btn w-full bg-green-600 whitespace-nowrap btn-sm" href={`/db/${encodeURIComponent(database)}`} aria-label={`View ${database}`}>
                     <IconVisibility />
 
-                    View
+                    <span class="hidden sm:inline">View</span>
                   </a>
                 </td>
 
-                <td class="p-0.5">
-                  <a class="btn w-full" href={`/db/${encodeURIComponent(database)}`}>
+                {/* The name takes the room left, and wraps instead of spilling over its neighbours */}
+                <td class="w-full p-0.5">
+                  <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={`/db/${encodeURIComponent(database)}`}>
                     <h6>{database}</h6>
                   </a>
                 </td>
@@ -41,6 +42,7 @@ const ShowDatabases: Component<{
                       label="Delete"
                       fullWidth
                       enableInput
+                      compact
                       handleDelete={() => apiCall(
                         '/api/databaseDelete',
                         { database },

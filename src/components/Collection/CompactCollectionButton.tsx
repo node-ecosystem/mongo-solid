@@ -9,7 +9,7 @@ const CompactCollectionButton: Component<{
   setData: StoreSetter<any>
 }> = (props) => {
   return (
-    <button class="btn w-full bg-red-700 py-0.5 btn-sm" onClick={() => apiCall(
+    <button class="btn w-full bg-red-700 py-0.5 text-white btn-sm" onClick={() => apiCall(
       '/api/collectionCompact',
       { database: props.data.selectedDatabase, collection: props.collection },
       props.setData,

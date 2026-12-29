@@ -7,7 +7,7 @@ const DocumentPage: Component<DataDocument> = () => {
   const [data, setData] = useData<DataDocument>()
   return (
     <div>
-      <h1>{data.title}</h1>
+      <h1 class="py-2 text-2xl wrap-anywhere">{data.title}</h1>
 
       <Editor data={data} setData={setData} />
     </div>
