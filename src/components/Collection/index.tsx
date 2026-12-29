@@ -299,11 +299,11 @@ const CollectionPage: Component<DataCollection> = () => {
               </td>
             </Show>
 
-            <td class="p-0.5">
-              <ImportCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
-            </td>
-
             <Show when={!data.options.readOnly}>
+              <td class="p-0.5">
+                <ImportCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
+              </td>
+
               <td class="p-0.5">
                 <CompactCollectionButton collection={data.selectedCollection} data={data} setData={setData} />
               </td>

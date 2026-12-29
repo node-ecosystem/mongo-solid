@@ -2,6 +2,7 @@ import type { PageContextServer } from 'vike-lite'
 import { render } from 'vike-lite/server/abort'
 
 import config from '@/server/config'
+import { getDb } from '@/server/db'
 import getColumnsAndSetDocs from '@/utils/mappers/getColumnsAndSetDocs'
 import { mapStorageStats } from '@/utils/mappers/mapInfo'
 import { getItemsAndCount, getQueryOptions } from '@/utils/queries'
@@ -17,9 +18,7 @@ export const data = async (pageContext: PageContextServer<DataCollection>) => {
     if (error) throw render(404, error)
     const queryOptions = await getQueryOptions(search)
     const { mongo } = globalThis
-    // TODO check if use this
-    // const collection = mongo.connections[dbName].db.collection(collectionName)
-    const collection = mongo.mongoClient.db(dbName).collection(collectionName)
+    const collection = getDb(dbName).collection(collectionName)
     _data.selectedCollection = collectionName
     if (document) return _data
     // Current Page

@@ -2,6 +2,7 @@ import { toJSString } from '@mongodb-js/shell-bson-parser/stringify'
 import type { PageContextServer } from 'vike-lite'
 import { render } from 'vike-lite/server/abort'
 
+import { getDb } from '@/server/db'
 import buildId from '@/utils/mappers/buildId'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 
@@ -12,9 +13,7 @@ export const data = async (pageContext: PageContextServer<DataDocument>) => {
     const { error } = checkDatabaseCollection(dbName, collectionName)
     if (error) throw render(404, error)
     const { mongo } = globalThis
-    // TODO check if use this
-    // const collection = mongo.connections[dbName].db.collection(collectionName)
-    const collection = mongo.mongoClient.db(dbName).collection<{ _id: ReturnType<typeof buildId> }>(collectionName)
+    const collection = getDb(dbName).collection<{ _id: ReturnType<typeof buildId> }>(collectionName)
     const { searchParams } = new URL(pageContext.urlOriginal)
     const subtype = searchParams.has('subtype') ? Number(searchParams.get('subtype')) : undefined
     // (?) TODO add decodeURIComponent(document)

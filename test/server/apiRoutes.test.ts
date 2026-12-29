@@ -61,6 +61,7 @@ describe('POST /api/:functionName', () => {
     assert.equal(handler.mock.callCount(), 0)
   })
 
+  // The client shows the `error` field of a failed call
   it('answers with the status and message of an HTTPException', async (t) => {
     t.mock.method(console, 'error', () => {})
     stubDocumentCreate(t, async () => {
@@ -70,7 +71,7 @@ describe('POST /api/:functionName', () => {
     const response = await postJson('documentCreate', {})
 
     assert.equal(response.status, 404)
-    assert.equal((await response.json()).message, 'Database "nope" not found!')
+    assert.deepEqual(await response.json(), { error: 'Database "nope" not found!' })
   })
 
   it('does not disclose the details of an unexpected error', async (t) => {

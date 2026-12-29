@@ -4,12 +4,12 @@ import { HTTPException } from 'hono/http-exception'
 import api from './api'
 import { ConfigDefault, IS_PRODUCTION } from '../../config.default'
 
-const { authCookieKey, authCookiePassword } = ConfigDefault.options.auth
+const { enabled: isAuthEnabled, authCookieKey, authCookiePassword } = ConfigDefault.options.auth
 
 const apiRoutes = new Hono()
 
 apiRoutes.post('/login', async (c: Context) => {
-  if (!IS_PRODUCTION) return c.json({ success: true })
+  if (!IS_PRODUCTION || !isAuthEnabled) return c.json({ success: true })
   const { password } = await c.req.json<{ password: string }>()
   if (password === authCookiePassword) {
     c.header('Set-Cookie', `${authCookieKey}=${authCookiePassword}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=34560000`) // 400 days
@@ -21,7 +21,7 @@ apiRoutes.post('/login', async (c: Context) => {
 apiRoutes.post('/:functionName', async (c: Context) => {
   if (
     IS_PRODUCTION
-    && ConfigDefault.options.auth.enabled
+    && isAuthEnabled
     && !c.req.raw.headers.get('cookie')?.includes(`${authCookieKey}=${authCookiePassword}`)
   ) return c.json({ error: 'Not authenticated' }, 401)
   const functionName = c.req.param('functionName') as keyof typeof api
@@ -38,7 +38,8 @@ apiRoutes.post('/:functionName', async (c: Context) => {
     return result instanceof Response ? result : c.json(result)
   } catch (error) {
     console.error(error)
-    return error instanceof HTTPException ? c.json({ error: error.name, message: error.message }, error.status) : c.json({ error: 'Internal Server Error' }, 500)
+    // The client shows the `error` field, so it has to carry the message
+    return error instanceof HTTPException ? c.json({ error: error.message }, error.status) : c.json({ error: 'Internal Server Error' }, 500)
   }
 })
 

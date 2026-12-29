@@ -35,9 +35,11 @@ describe('getColumnsAndSetDocs', () => {
     assert.equal(docs[1].sub_type, undefined)
   })
 
-  it('accepts rows without an id', { todo: 'reads _id.sub_type unguarded, so aggregation results such as $group with _id: null throw' }, () => {
-    const { columns } = getColumnsAndSetDocs([{ _id: null, total: 3 }, { total: 4 }])
+  // Aggregations such as $group with _id: null return rows like these
+  it('accepts rows without an id', () => {
+    const { columns, docs } = getColumnsAndSetDocs([{ _id: null, total: 3 }, { total: 4 }])
 
     assert.deepEqual(columns, ['_id', 'total'])
+    assert.deepEqual(docs.map(({ total }) => total), [3, 4])
   })
 })

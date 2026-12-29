@@ -8,8 +8,8 @@ const getColumnsAndSetDocs = (docs: MongoDocument[]) => {
     columns.push(currentColumns)
     // Vike use JSON.stringify that remove some info (sub_type, _idString) from the _id field
 
-    // Used by DELETE document
-    docs[i].sub_type = docs[i]._id.sub_type as number | undefined
+    // Used by DELETE document. Rows of an aggregation may have no _id, or a null one
+    docs[i].sub_type = docs[i]._id?.sub_type as number | undefined
 
     // Convert values to string to display
     for (const col of currentColumns) {

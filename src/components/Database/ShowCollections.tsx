@@ -44,9 +44,11 @@ const ShowCollections: Component<{
                     </td>
                   </Show>
 
-                  <td class="p-0.5">
-                    <ImportCollectionButton collection={collection} data={props.data} setData={props.setData} />
-                  </td>
+                  <Show when={!props.data.options.readOnly}>
+                    <td class="p-0.5">
+                      <ImportCollectionButton collection={collection} data={props.data} setData={props.setData} />
+                    </td>
+                  </Show>
 
                   <td class="p-0.5">
                     <a class="btn w-full" href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}>

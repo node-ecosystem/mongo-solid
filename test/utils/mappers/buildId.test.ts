@@ -22,9 +22,16 @@ describe('buildId', () => {
     assert.deepEqual(_id.buffer, new UUID(uuid).buffer)
   })
 
-  for (const [input, expected] of [['0', 0], ['-1', -1], [42, 42]] as const) {
+  for (const [input, expected] of [['0', 0], ['-1', -1], ['1.5', 1.5], [42, 42]] as const) {
     it(`builds the number ${expected} from ${JSON.stringify(input)}`, () => {
       assert.equal(buildId(input, undefined), expected)
+    })
+  }
+
+  // Not a number as the document list would write it, so it can only be a string id
+  for (const input of ['custom-id', '1e3', '007', '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b']) {
+    it(`keeps ${JSON.stringify(input)} as a string id`, () => {
+      assert.equal(buildId(input, undefined), input)
     })
   }
 })

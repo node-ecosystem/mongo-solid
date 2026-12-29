@@ -1,8 +1,8 @@
 import { HTTPException } from 'hono/http-exception'
 import { BSON, type Document } from 'mongodb'
 
-import { connectClient } from '@/server/db'
-import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
+import { connectClient, getDb } from '@/server/db'
+import { checkDatabaseCollection, checkOptions } from '@/utils/validations/serverChecks'
 
 const { EJSON } = BSON
 
@@ -164,6 +164,8 @@ export default async function collectionImport({ file, collection, database }: {
   collection: string
   database: string
 }) {
+  const { error: optionError } = checkOptions({ readOnly: false })
+  if (optionError) throw new HTTPException(403, { message: optionError })
   if (!file) throw new HTTPException(400, { message: 'No file' })
   if (!ALLOWED_MIME_TYPES.has(file.type) || !(file instanceof File) || file.size === 0) throw new HTTPException(400, { message: 'Bad file' })
 
@@ -182,6 +184,6 @@ export default async function collectionImport({ file, collection, database }: {
 
   if (docs.length === 0) throw new HTTPException(400, { message: 'No documents found in file' })
 
-  const { insertedCount } = await globalThis.mongo.mongoClient.db(database).collection(collection).insertMany(docs)
+  const { insertedCount } = await getDb(database).collection(collection).insertMany(docs)
   return { insertedCount }
 }

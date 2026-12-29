@@ -40,25 +40,43 @@ describe('collectionExportCsv', () => {
 
 for (const name of ['collectionExport', 'collectionExportCsv'] as const) {
   describe(`${name} of a search`, () => {
-    it('exports the documents matching it, in its order', async () => {
+    const exportSearch = async (query: QueryParameter) => {
       const calls = installFakeMongo({ docs })
-
-      const response = await api[name]({ ...target, query: { key: 'testItem', value: '1', type: 'N', sort: '-testItem' } })
+      const response = await api[name]({ ...target, query })
       await response.text()
+      return calls
+    }
+
+    it('exports the documents matching it, in its order', async () => {
+      const calls = await exportSearch({ key: 'testItem', value: '1', type: 'N', sort: '-testItem' })
 
       const [filter, options] = calls.find(({ method }) => method === 'find')!.args
       assert.deepEqual(filter, { testItem: 1 })
       assert.deepEqual(options.sort, { testItem: -1 })
     })
 
-    it('exports the result of an aggregation', { todo: 'the pipeline is passed to find() as a filter, which the driver rejects' }, async () => {
-      const calls = installFakeMongo({ docs })
+    // The search carries the page being viewed: an export is not a page
+    it('exports every matching document, not only the current page', async () => {
+      const calls = await exportSearch({ query: '{testItem:1}', page: '2' })
 
-      const response = await api[name]({ ...target, query: { aggregate: 'true', query: '[{$match:{testItem:1}}]' } })
-      await response.text()
+      const [, options] = calls.find(({ method }) => method === 'find')!.args
+      assert.equal(options.limit, undefined)
+      assert.equal(options.skip, undefined)
+    })
 
-      const filters = calls.filter(({ method }) => method === 'find').map(({ args }) => args[0])
-      assert.deepEqual(filters.filter((filter) => Array.isArray(filter)), [])
+    // A pipeline is not a filter: find() rejects it when the cursor is read, after the download started
+    it('exports the result of an aggregation', async () => {
+      const calls = await exportSearch({ aggregate: 'true', query: '[{$match:{testItem:1}}]', sort: '-testItem', page: '2' })
+
+      assert.ok(calls.every(({ method }) => method === 'aggregate'))
+      assert.deepEqual(calls[0].args[0], [{ $match: { testItem: 1 } }, { $sort: { testItem: -1 } }])
+    })
+
+    it('exports everything for an empty pipeline', async () => {
+      const calls = await exportSearch({ aggregate: 'true', query: '[]' })
+
+      assert.ok(calls.every(({ method }) => method === 'find'))
+      assert.deepEqual(calls[0].args[0], {})
     })
   })
 }

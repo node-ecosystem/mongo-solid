@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception'
 
-import { connectClient } from '@/server/db'
+import { connectClient, getDb } from '@/server/db'
 import { checkDatabaseCollection, checkOptions } from '@/utils/validations/serverChecks'
 
 export default async function collectionDeleteIndex({ database, collection, indexName }: {
@@ -15,6 +15,6 @@ export default async function collectionDeleteIndex({ database, collection, inde
   const { error } = checkDatabaseCollection(database, collection)
   if (error) throw new HTTPException(404, { message: error })
 
-  await globalThis.mongo.mongoClient.db(database).collection(collection).dropIndex(indexName)
+  await getDb(database).collection(collection).dropIndex(indexName)
   return {}
 }

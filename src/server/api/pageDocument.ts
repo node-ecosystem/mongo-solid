@@ -1,7 +1,7 @@
 import { HTTPException } from 'hono/http-exception'
 
 import config from '@/server/config'
-import { connectClient } from '@/server/db'
+import { connectClient, getDb } from '@/server/db'
 import getColumnsAndSetDocs from '@/utils/mappers/getColumnsAndSetDocs'
 import { getItemsAndCount, getQueryOptions } from '@/utils/queries'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
@@ -16,7 +16,7 @@ export default async function pageDocument(query: {
   if (error) throw new HTTPException(404, { message: error })
 
   const queryOptions = await getQueryOptions(query)
-  const _collection = globalThis.mongo.mongoClient.db(database).collection(collection)
+  const _collection = getDb(database).collection(collection)
   const { count, items } = await getItemsAndCount(query, queryOptions, _collection, config)
   const { columns, docs } = getColumnsAndSetDocs(items)
   return {

@@ -1,9 +1,9 @@
 import { ReadableStream } from 'node:stream/web'
 import { HTTPException } from 'hono/http-exception'
 
-import { connectClient } from '@/server/db'
+import { connectClient, getDb } from '@/server/db'
 import { generateCollectionCsv } from '@/server/utils/generateCollectionCsv'
-import { getQuery, getQueryOptions } from '@/utils/queries'
+import { getExportCursor } from '@/utils/queries'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 
 export default async function collectionExportCsv({ database, collection, query }: {
@@ -15,7 +15,7 @@ export default async function collectionExportCsv({ database, collection, query 
   const { error } = checkDatabaseCollection(database, collection)
   if (error) throw new HTTPException(404, { message: error })
 
-  const cursor = globalThis.mongo.mongoClient.db(database).collection(collection).find(await getQuery(query), await getQueryOptions(query))
+  const cursor = await getExportCursor(query, getDb(database).collection(collection))
   const webStream = ReadableStream.from(generateCollectionCsv(cursor))
   const filename = encodeURI(collection)
   // @ts-expect-error Response should be from Node.js, not from the DOM lib

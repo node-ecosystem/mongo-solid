@@ -116,3 +116,13 @@ export async function connectClient() {
 
   // return globalThis.mongo.mongoClient
 }
+
+/**
+Returns the database listed under this name. With several connections the name carries the
+prefix of its connection and the database may be on any of the clients, so it cannot be
+opened from the main client. A name that is not listed, such as a database about to be
+created, goes to the main client.
+*/
+export function getDb(database: string): Db {
+  return globalThis.mongo.connections[database]?.db ?? globalThis.mongo.mongoClient.db(database)
+}

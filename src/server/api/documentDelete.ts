@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception'
 
-import { connectClient } from '@/server/db'
+import { connectClient, getDb } from '@/server/db'
 import buildId from '@/utils/mappers/buildId'
 import { checkDatabaseCollection, checkOptions } from '@/utils/validations/serverChecks'
 
@@ -17,8 +17,7 @@ export default async function documentDelete({ database, collection, _id, sub_ty
   if (error) throw new HTTPException(404, { message: error })
 
   const filter = { _id: buildId(_id, sub_type) }
-  const { deletedCount } = await globalThis.mongo.mongoClient
-    .db(database)
+  const { deletedCount } = await getDb(database)
     .collection<typeof filter>(collection)
     .deleteOne(filter)
   if (deletedCount === 0)

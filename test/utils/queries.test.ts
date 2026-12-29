@@ -21,6 +21,7 @@ describe('getQuery', () => {
       ['S', 'x', 'x'],
       ['N', '12', 12],
       ['B', 'true', true],
+      ['B', 'false', false],
       ['J', '{"b":1}', { b: 1 }],
       ['R', 'ab+', /ab+/i],
       ['O', OBJECT_ID, new ObjectId(OBJECT_ID)],
@@ -33,10 +34,6 @@ describe('getQuery', () => {
         assert.deepEqual(canonical(await getQuery({ key: 'field', value, type })), canonical({ field: expected }))
       })
     }
-
-    it('converts false with type B', { todo: 'the B converter is Boolean(), and Boolean("false") is true' }, async () => {
-      assert.deepEqual(await getQuery({ key: 'field', value: 'false', type: 'B' }), { field: false })
-    })
 
     it('rejects an unknown type', async () => {
       await assert.rejects(() => getQuery({ key: 'field', value: 'x', type: 'Z' as TypeMapKeys }), /Invalid query type: Z/)
@@ -100,7 +97,8 @@ describe('getAggregatePipeline', () => {
     assert.equal(stages.length, 1, 'the stages given by the caller must not be modified')
   })
 
-  it('returns one page of items on later pages', { todo: '$limit runs after $skip but is still limit + skip, so page 3 returns 30 items' }, () => {
+  // $limit runs after $skip, so it is the size of one page and not the last row to reach
+  it('returns one page of items on later pages', () => {
     const [, facet] = getAggregatePipeline(stages, { limit: 10, skip: 20 }) as [unknown, { $facet: { items: unknown[] } }]
 
     assert.deepEqual(facet.$facet.items, [{ $skip: 20 }, { $limit: 10 }])
@@ -152,7 +150,8 @@ describe('getItemsAndCount', () => {
     assert.deepEqual(calls[0], { method: 'find', args: [{}, { limit: 10 }] })
   })
 
-  it('returns no items when the pipeline matches nothing', { todo: '$count emits no document for an empty input, so count[0] is undefined and this throws' }, async () => {
+  // $count emits no document for an empty input: the facet comes back with an empty count
+  it('returns no items when the pipeline matches nothing', async () => {
     const { collection } = fakeCollection([{ items: [], count: [] }])
 
     const result = await getItemsAndCount({ aggregate: 'true', query: '[{$match:{testItem:99}}]' }, { limit: 10 }, collection, config)

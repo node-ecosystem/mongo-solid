@@ -89,7 +89,7 @@ const converters = {
   U: (value: string) => new Binary(Buffer.from(value.replaceAll('-', ''), 'hex'), Binary.SUBTYPE_UUID),
   N: Number,
   S: (value: string) => value,
-  B: Boolean,
+  B: (value: string) => value.toLowerCase() === 'true',
   R: (value: string) => new RegExp(value, 'i'),
   J: JSON.parse
 }
@@ -126,7 +126,7 @@ export const getQuery = async (query: QueryParameter): Promise<MongoDocument | P
   return {}
 }
 
-const getBaseAggregatePipeline = (pipeline: Pipeline, queryOptions: QueryOptions): Pipeline => {
+const getBaseAggregatePipeline = (pipeline: Pipeline, queryOptions: Pick<QueryOptions, 'sort' | 'projection'>): Pipeline => {
   const baseAggregatePipeline = [...pipeline]
   const { sort, projection } = queryOptions
   if (sort) {
@@ -181,7 +181,7 @@ export const getAggregatePipeline = (pipeline: Pipeline, queryOptions: QueryOpti
   }
   const items = [
     { $skip: skip },
-    { $limit: limit + skip }
+    { $limit: limit }
   ] as Pipeline
   if (projection) {
     items.push({ $project: projection })
@@ -211,7 +211,8 @@ export const getItemsAndCount = async (
       }>(queryAggregate, { allowDiskUse: config.mongodb.allowDiskUse }).toArray()
       return {
         items,
-        count: count[0].count
+        // $count emits no document when the pipeline matches nothing
+        count: count[0]?.count ?? 0
       }
     }
     query = {}
@@ -232,4 +233,30 @@ export const getItemsAndCount = async (
     items,
     count
   }
+}
+
+/**
+Cursor over every document of a search, for the exports: the query, sort and projection of
+the page, without its paging.
+*/
+export const getExportCursor = async (
+  queryParameters: QueryParameter,
+  collection: import('mongodb').Collection<MongoDocument>
+): Promise<import('mongodb').AbstractCursor<MongoDocument>> => {
+  const query = await getQuery(queryParameters)
+  const { sort, projection } = await getQueryOptions(queryParameters)
+  const isPipeline = queryParameters.aggregate === 'true' && Array.isArray(query)
+  if (isPipeline && query.length > 0) {
+    // A pipeline is not a filter: find() rejects it
+    return collection.aggregate<MongoDocument>(
+      getBaseAggregatePipeline(query, { sort, projection }),
+      { allowDiskUse: config.mongodb.allowDiskUse }
+    )
+  }
+  // eslint-disable-next-line unicorn/no-array-callback-reference, unicorn/no-array-method-this-argument
+  return collection.find<MongoDocument>(isPipeline ? {} : query as MongoDocument, {
+    sort,
+    projection,
+    ...(config.mongodb.allowDiskUse && !config.mongodb.awsDocumentDb && { allowDiskUse: true })
+  })
 }
