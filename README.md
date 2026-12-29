@@ -128,4 +128,4 @@ Pull requests are welcome.
 
 ## License
 
-MIT. Mongo Solid is derived from [mongo-express](https://github.com/mongo-express/mongo-express).
+[MIT](LICENSE)
