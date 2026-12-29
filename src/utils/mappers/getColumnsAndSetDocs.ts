@@ -1,6 +1,6 @@
 import { docToString } from './mapUtils'
 
-const getColumnsAndSetDocs = (docs: MongoDocument[]) => {
+const getColumnsAndSetDocs = (docs: MongoDocument[]): { columns: string[]; docs: EnrichedDocs } => {
   const columns = [] as string[][]
 
   for (const i in docs) {
@@ -31,7 +31,7 @@ const getColumnsAndSetDocs = (docs: MongoDocument[]) => {
   return {
     columns: [...underscoreFields.toSorted((a, b) => a.localeCompare(b)), ...regularFields.toSorted((a, b) => a.localeCompare(b))],
     docs
-  }
+  } as { columns: string[]; docs: EnrichedDocs }
 }
 
 export default getColumnsAndSetDocs

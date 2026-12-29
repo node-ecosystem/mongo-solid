@@ -21,6 +21,11 @@ type DataDB = {
   selectedDatabase: string
 } & DataCumulative
 
+type EnrichedDocs = (MongoDocument & {
+  _id: string
+  sub_type?: number
+})[]
+
 type DataCollection = {
   title: string
   stats?: CollectionStats
@@ -28,10 +33,7 @@ type DataCollection = {
   collections: import('@/server/db').MongoCollections[string]
   selectedDatabase: string
   selectedCollection: string
-  docs: (Record<string, unknown> & {
-    _id: string
-    sub_type?: number
-  })[]
+  docs: EnrichedDocs
   columns: string[]
   count: number
   documentsPerPage: number
