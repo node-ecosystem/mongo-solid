@@ -1,8 +1,11 @@
 @import '@speed-highlight/core/themes/dark.css';
 
+/* The highlighted <pre> and the <textarea> on top of it must share the same text metrics,
+   otherwise the caret and the selection drift from the displayed text */
 .shj-lang-js {
   padding: 0;
   margin: 0;
+  border: 0;
   overflow: auto;
   /* background: transparent !important; */
   /* word-break: normal !important; */
@@ -10,10 +13,17 @@
 }
 
 .editor-font,
-.shj-lang-js {
+.shj-lang-js,
+.shj-lang-js code {
   font-family: monospace;
   font-size: 14px;
   line-height: 1.6;
+}
+
+/* Keep the textarea text transparent while selected, to show the highlighted text underneath */
+textarea.editor-font::selection {
+  color: transparent;
+  background: #bdf5;
 }
 
 .shj-syn-kwd {

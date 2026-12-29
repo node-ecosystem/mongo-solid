@@ -27,7 +27,7 @@ const injectEllipsis = (htmlString: string, hiddenTextMap: Map<string, HiddenTex
   for (const [magicDots, data] of hiddenTextMap) {
     finalHtml = finalHtml.replace(
       magicDots,
-      () => `<span class="fold-ellipsis relative z-20 pointer-events-auto cursor-pointer select-none text-[#61afef] transition-colors rounded px-1 py-0.5 hover:bg-[#61afef33] hover:text-[#82c0ff]" data-line="${data.lineIndex}" title="Click to open">…</span>`
+      () => `<span class="fold-ellipsis relative z-20 pointer-events-auto cursor-pointer select-none text-[#61afef] transition-colors rounded -mx-1 px-1 py-0.5 hover:bg-[#61afef33] hover:text-[#82c0ff]" data-line="${data.lineIndex}" title="Click to open">…</span>`
     )
   }
   return finalHtml
