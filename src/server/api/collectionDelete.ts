@@ -19,7 +19,7 @@ export default async function collectionDelete({ database, collection, query }: 
   const _collection = globalThis.mongo.mongoClient.db(database).collection(collection)
   if (query) {
     // Delete some documents
-    const { deletedCount } = await _collection.deleteMany(getQuery(query))
+    const { deletedCount } = await _collection.deleteMany(await getQuery(query))
     console.info(`Deleted ${deletedCount} documents from collection "${collection}"`)
   } else {
     // Drop the whole collection

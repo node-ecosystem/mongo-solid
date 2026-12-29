@@ -1,6 +1,5 @@
-import toBSON from 'mongodb-query-parser-esm'
-
 import { isPlainObject } from './common'
+import toBSON from '@/utils/toBSON'
 
 const UPDATE_OPERATORS: ReadonlySet<string> = new Set([
   '$set', '$unset', '$push', '$pull', '$addToSet', '$pop', '$rename', '$inc', '$mul',
@@ -82,11 +81,11 @@ Examples:
 { "   ": "value" }          — whitespace field
 "just a string"             — not an object
 */
-function parseAndValidate(str: string): ReturnValidation {
+async function parseAndValidate(str: string): Promise<ReturnValidation> {
   if (!str?.trim()) return { error: 'Insert document cannot be empty' }
   let obj: unknown
   try {
-    obj = toBSON(str)
+    obj = await toBSON(str)
   } catch (error) {
     return { error: `Invalid syntax: ${(error as Error).message}` }
   }
@@ -98,11 +97,11 @@ Validates a single top-level `key: value` fragment (as produced by
 `getTopLevelEntries`) using the same rules as a full document, since a
 fragment always represents exactly one top-level property of the real doc.
 */
-export function isValidInsertDocumentEntry(entryText: string): ReturnValidation {
+export function isValidInsertDocumentEntry(entryText: string): Promise<ReturnValidation> {
   const trimmed = entryText.trim().replace(/,$/, '')
   return parseAndValidate(`{ ${trimmed} }`)
 }
 
-export default function isValidInsertDocument(str: string): ReturnValidation {
+export default function isValidInsertDocument(str: string): Promise<ReturnValidation> {
   return parseAndValidate(str)
 }

@@ -1,4 +1,4 @@
-import { toJSString } from 'mongodb-query-parser-esm'
+import { toJSString } from '@mongodb-js/shell-bson-parser/stringify'
 import type { PageContextServer } from 'vike-lite'
 import { render } from 'vike-lite/server/abort'
 

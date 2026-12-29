@@ -6,6 +6,7 @@ import SaveButton from './SaveButton'
 import DeleteDocument from '@/components/Collection/DeleteDocument'
 import CodeEditor from '@/components/common/CodeEditor'
 import apiCall from '@/components/common/functions/apiCall'
+import createSerialQueue from '@/components/common/functions/createSerialQueue'
 import isValidInsertDocument, { isValidInsertDocumentEntry } from '@/utils/validations/isValidInsertDocument'
 import getTopLevelEntries from '@/components/common/functions/getTopLevelEntries'
 
@@ -21,20 +22,23 @@ const Editor: Component<{ data: DataDocument; setData: StoreSetter<DataDocument>
   let previousLines = untrack(() => props.data.docString).split('\n')
   const entryErrors = new Map<string, boolean>()
   let cacheIsPerEntry = false
+  // The cache above is shared by every validation, so they run one at a time
+  const validations = createSerialQueue()
 
-  const seedFromScratch = (newCode: string): boolean => {
+  const seedFromScratch = async (newCode: string): Promise<boolean> => {
     entryErrors.clear()
     const entries = getTopLevelEntries(newCode)
     if (!entries) {
       cacheIsPerEntry = false
-      return !isValidInsertDocument(newCode).error
+      return !(await isValidInsertDocument(newCode)).error
     }
-    for (const entry of entries) entryErrors.set(entry.key, !!isValidInsertDocumentEntry(entry.text).error)
+    const results = await Promise.all(entries.map((entry) => isValidInsertDocumentEntry(entry.text)))
+    for (const [index, entry] of entries.entries()) entryErrors.set(entry.key, !!results[index].error)
     cacheIsPerEntry = true
     return entryErrors.values().every((hasError) => !hasError)
   }
 
-  const validateChange = (newCode: string): boolean => {
+  const validateChange = async (newCode: string): Promise<boolean> => {
     const newLines = newCode.split('\n')
     const sameLineCount = newLines.length === previousLines.length
 
@@ -59,11 +63,12 @@ const Editor: Component<{ data: DataDocument; setData: StoreSetter<DataDocument>
     const entry = entries.find((e) => firstChanged >= e.startLine && lastChanged <= e.endLine)
     if (!entry) return seedFromScratch(newCode)
 
-    entryErrors.set(entry.key, !!isValidInsertDocumentEntry(entry.text).error)
+    entryErrors.set(entry.key, !!(await isValidInsertDocumentEntry(entry.text)).error)
     return entryErrors.values().every((hasError) => !hasError)
   }
 
   const handleSave = async () => {
+    await validations.idle()
     if (isCodeValid()) {
       const response = await apiCall(
         '/api/documentUpdate',
@@ -105,7 +110,7 @@ const Editor: Component<{ data: DataDocument; setData: StoreSetter<DataDocument>
         readOnly={props.data.options.readOnly}
         onChange={(newCode) => {
           setCode(newCode)
-          setIsCodeValid(validateChange(newCode))
+          validations.add(async () => setIsCodeValid(await validateChange(newCode)))
         }}
         onSave={handleSave}
       />

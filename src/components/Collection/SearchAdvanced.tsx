@@ -2,6 +2,7 @@ import { createSignal, type Component } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
 import CodeEditor from '@/components/common/CodeEditor'
+import createSerialQueue from '@/components/common/functions/createSerialQueue'
 import IconSearch from '@/components/Icons/IconSearch'
 import isValidQuery from '@/utils/validations/isValidQuery'
 import isValidProjection from '@/utils/validations/isValidProjection'
@@ -17,8 +18,10 @@ const SearchAdvanced: Component<{ data: DataCollection }> = (props) => {
   const [checkboxAggregate, setCheckboxAggregate] = createSignal(() => props.data.queryParameters.aggregate === 'true')
   const [isCodeQueryValid, setIsCodeQueryValid] = createSignal(true)
   const [isCodeProjectionValid, setIsCodeProjectionValid] = createSignal(true)
+  const validations = createSerialQueue()
 
   const handleSave = async () => {
+    await validations.idle()
     if (isCodeQueryValid() && isCodeProjectionValid()) {
       const queryStr: string[] = []
 
@@ -67,7 +70,8 @@ const SearchAdvanced: Component<{ data: DataCollection }> = (props) => {
               const cleanQuery = newCode.replaceAll(/\s+/g, '')
               // eslint-disable-next-line unicorn/prefer-simple-condition-first
               if (cleanQuery !== '' && cleanQuery !== '{}' && !(checkboxAggregate() && cleanQuery === '[]')) {
-                setIsCodeQueryValid(!(checkboxAggregate() ? isValidAggregation : isValidQuery)(newCode).error)
+                const validate = checkboxAggregate() ? isValidAggregation : isValidQuery
+                validations.add(async () => setIsCodeQueryValid(!(await validate(newCode)).error))
               }
             }}
             onSave={handleSave}
@@ -87,7 +91,7 @@ const SearchAdvanced: Component<{ data: DataCollection }> = (props) => {
               // Remove all spaces, tabs, and newlines for a safe check
               const cleanProjection = newCode.replaceAll(/\s+/g, '')
               if (cleanProjection !== '' && cleanProjection !== '{}') {
-                setIsCodeProjectionValid(!isValidProjection(newCode).error)
+                validations.add(async () => setIsCodeProjectionValid(!(await isValidProjection(newCode)).error))
               }
             }}
             onSave={handleSave}

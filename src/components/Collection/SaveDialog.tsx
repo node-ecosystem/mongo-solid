@@ -2,6 +2,7 @@ import { type Component, createSignal, Show, untrack } from 'solid-js'
 
 import IconAdd from '@/components/Icons/IconAdd'
 import CodeEditor from '@/components/common/CodeEditor'
+import createSerialQueue from '@/components/common/functions/createSerialQueue'
 import isValidInsertDocument from '@/utils/validations/isValidInsertDocument'
 
 const SaveDialog: Component<{
@@ -15,10 +16,12 @@ const SaveDialog: Component<{
   const template = untrack(() => props.template)
   const [code, setCode] = createSignal(template)
   const [isCodeValid, setIsCodeValid] = createSignal(true)
+  const validations = createSerialQueue()
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    await validations.idle()
     if (isCodeValid()) {
-      props.handleSave(code(), dialogRef)
+      await props.handleSave(code(), dialogRef)
     }
   }
 
@@ -50,7 +53,7 @@ const SaveDialog: Component<{
               readOnly={false}
               onChange={(newCode) => {
                 setCode(newCode)
-                setIsCodeValid(!isValidInsertDocument(newCode).error)
+                validations.add(async () => setIsCodeValid(!(await isValidInsertDocument(newCode)).error))
               }}
               onSave={handleSave}
             />

@@ -1,8 +1,8 @@
-import toBSON from 'mongodb-query-parser-esm'
+import toBSON from '@/utils/toBSON'
 
 const PROJECTION_OPERATORS: ReadonlySet<string> = new Set(['$slice', '$elemMatch', '$meta'])
 
-export default function isValidProjection(str: string): { error?: string } {
+export default async function isValidProjection(str: string): Promise<{ error?: string }> {
   if (!str?.trim()) {
     return {
       error: 'Empty'
@@ -12,7 +12,7 @@ export default function isValidProjection(str: string): { error?: string } {
   let obj: unknown
 
   try {
-    obj = toBSON(str)
+    obj = await toBSON(str)
   } catch {
     return {
       error: 'Projection has invalid syntax'

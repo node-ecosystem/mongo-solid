@@ -1,7 +1,7 @@
 import { HTTPException } from 'hono/http-exception'
-import toBSON from 'mongodb-query-parser-esm'
 
 import { connectClient } from '@/server/db'
+import toBSON from '@/utils/toBSON'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 
 export default async function documentCreate({ database, collection, doc }: {
@@ -15,7 +15,7 @@ export default async function documentCreate({ database, collection, doc }: {
 
   let _doc
   try {
-    _doc = toBSON(doc)
+    _doc = await toBSON(doc)
   } catch (error) {
     throw new HTTPException(400, { message: `Failed to parse document: ${(error as Error).message}` })
   }

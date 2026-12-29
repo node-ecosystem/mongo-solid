@@ -1,9 +1,9 @@
 import { HTTPException } from 'hono/http-exception'
-import toBSON from 'mongodb-query-parser-esm'
 
 import { connectClient } from '@/server/db'
 import { checkDatabaseCollection } from '@/utils/validations/serverChecks'
 import buildId from '@/utils/mappers/buildId'
+import toBSON from '@/utils/toBSON'
 
 export default async function documentUpdate({ database, collection, _id, sub_type, doc }: {
   database: string
@@ -23,7 +23,7 @@ export default async function documentUpdate({ database, collection, _id, sub_ty
 
   let docBSON
   try {
-    docBSON = toBSON(doc)
+    docBSON = await toBSON(doc)
   } catch (error) {
     throw new HTTPException(400, { message: `Failed to parse document: ${(error as Error).message}` })
   }

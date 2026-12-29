@@ -1,4 +1,4 @@
-import toBSON from 'mongodb-query-parser-esm'
+import toBSON from '@/utils/toBSON'
 
 // Note: ([:\[,]\s*) ensures to match only when used as a "value"
 // and not as part of the text inside a normal string.
@@ -106,7 +106,7 @@ function validateOperators(root: Record<string, unknown>): void {
   }
 }
 
-export function validateQuery(str: string): { error?: string } {
+export async function validateQuery(str: string): Promise<{ error?: string }> {
   if (!str?.trim()) {
     return {
       error: 'Empty'
@@ -114,7 +114,7 @@ export function validateQuery(str: string): { error?: string } {
   }
   try {
     const sanitized = sanitize(str.trim())
-    const parsed = toBSON(sanitized)
+    const parsed = await toBSON(sanitized)
 
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       return {

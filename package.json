@@ -27,13 +27,13 @@
     "dist"
   ],
   "dependencies": {
+    "@mongodb-js/shell-bson-parser": "^2.2.15",
     "@solid-primitives/pagination": "^1.1.2",
     "@solidjs/web": "^2.0.6",
     "@speed-highlight/core": "^2.2.6",
     "bson": "^7.3.3",
     "hono": "^5.0.6",
     "mongodb": "^7.7.0",
-    "mongodb-query-parser-esm": "^4.7.9",
     "solid-js": "^2.0.6"
   },
   "devDependencies": {

@@ -1433,6 +1433,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mongodb-js/shell-bson-parser@npm:^2.2.15":
+  version: 2.2.15
+  resolution: "@mongodb-js/shell-bson-parser@npm:2.2.15"
+  dependencies:
+    "@mongodb-js/structured-transfer": "npm:^0.2.2"
+    acorn: "npm:^8.19.0"
+    javascript-stringify: "npm:^2.1.0"
+    web-worker: "npm:^1.5.0"
+  peerDependencies:
+    bson: ^4.6.3 || ^5 || ^6.10.3 || ^7.3.2
+  checksum: 10c0/26385f91e6adeb8a2c856bd86358aa6eeb600828d720a09fc4c072f1d34d557ffa63e2906ea834073c5fbcbd8ef0244e7ee7bcce21791b900be6aef426fc2ce8
+  languageName: node
+  linkType: hard
+
+"@mongodb-js/structured-transfer@npm:^0.2.2":
+  version: 0.2.2
+  resolution: "@mongodb-js/structured-transfer@npm:0.2.2"
+  peerDependencies:
+    bson: ">=7.0.0"
+  checksum: 10c0/192f36fc33551da044fb33cb0e4d9af62c0360051adbb3ad68e30d4a41f44fbc474db8aafefe25a49fdd53685ddbdd4f52f61fffd0d81b610fd88d10a49a179f
+  languageName: node
+  linkType: hard
+
 "@napi-rs/lzma-linux-x64-gnu@npm:1.5.1":
   version: 1.5.1
   resolution: "@napi-rs/lzma-linux-x64-gnu@npm:1.5.1"
@@ -2628,12 +2651,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"acorn@npm:^8.15.0, acorn@npm:^8.16.0, acorn@npm:^8.17.0":
-  version: 8.18.0
-  resolution: "acorn@npm:8.18.0"
+"acorn@npm:^8.15.0, acorn@npm:^8.16.0, acorn@npm:^8.19.0":
+  version: 8.19.2
+  resolution: "acorn@npm:8.19.2"
   bin:
     acorn: bin/acorn
-  checksum: 10c0/be771be2135cc07910cf76f444ad514d7dcfd6d4a8026e597e93155275abc8ef61eee12211d52146e9d962874269b634f397464942087be013c89d0c54c5f8e5
+  checksum: 10c0/516a1ece96b716c478762da1a65d89cd0ad4e9bd38626ca01bfad8f13b39d709d3fe709172cade7a6a64e025ffd12d14d17427bb44055d8680222e4738d51d76
   languageName: node
   linkType: hard
 
@@ -5301,6 +5324,7 @@ __metadata:
   resolution: "mongo-solid@workspace:."
   dependencies:
     "@hono/node-server": "npm:^2.2.0"
+    "@mongodb-js/shell-bson-parser": "npm:^2.2.15"
     "@solid-primitives/pagination": "npm:^1.1.2"
     "@solidjs/vite-plugin": "npm:^3.0.1"
     "@solidjs/web": "npm:^2.0.6"
@@ -5316,7 +5340,6 @@ __metadata:
     eslint-plugin-unicorn: "npm:^78.0.0"
     hono: "npm:^5.0.6"
     mongodb: "npm:^7.7.0"
-    mongodb-query-parser-esm: "npm:^4.7.9"
     solid-js: "npm:^2.0.6"
     tailwindcss: "npm:^4.3.3"
     typescript: "npm:^6.0.3"
@@ -5335,18 +5358,6 @@ __metadata:
     "@types/whatwg-url": "npm:^13.0.0"
     whatwg-url: "npm:^14.1.0"
   checksum: 10c0/f705457af027d6e05819c863361707acf541499f424793c5c38a5cdefaeb26bb7356e99e82e9145e2e74ca8f28b35f02dadd154a1ecda0528ba1f9927ebe7ae8
-  languageName: node
-  linkType: hard
-
-"mongodb-query-parser-esm@npm:^4.7.9":
-  version: 4.7.9
-  resolution: "mongodb-query-parser-esm@npm:4.7.9"
-  dependencies:
-    javascript-stringify: "npm:^2.1.0"
-    shell-bson-parser-esm: "npm:^1.5.11"
-  peerDependencies:
-    bson: ^7.0.0
-  checksum: 10c0/6968eab4d7e3bc4c60223f096b903caa569470f1e89a7db9427b5c60ac3198a4b3d54420cf9369831fbbc78a8488f95724ab5095dd50246fdcacaa19f3be2260
   languageName: node
   linkType: hard
 
@@ -6238,17 +6249,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"shell-bson-parser-esm@npm:^1.5.11":
-  version: 1.5.11
-  resolution: "shell-bson-parser-esm@npm:1.5.11"
-  dependencies:
-    acorn: "npm:^8.17.0"
-  peerDependencies:
-    bson: ^7.3.1
-  checksum: 10c0/7fa57cede06bd03477ef3814e536d15396f6109f9765e28b455e8dc86a2a722eb27ad70391fa6b0a28587718d975ce606acde7d9ba2e85583a0837015fadf865
-  languageName: node
-  linkType: hard
-
 "side-channel-list@npm:^1.0.1":
   version: 1.0.1
   resolution: "side-channel-list@npm:1.0.1"
@@ -6978,6 +6978,13 @@ __metadata:
     vite:
       optional: true
   checksum: 10c0/98d6eaf60463f429f3f112ebf74c1f14ff794fae83bcf105e9efc476d8737de33eaa555b4ebd9a9a0fc6da691430ae92e55b90235bada3429ca9b02c0b35b9dc
+  languageName: node
+  linkType: hard
+
+"web-worker@npm:^1.5.0":
+  version: 1.5.0
+  resolution: "web-worker@npm:1.5.0"
+  checksum: 10c0/d42744757422803c73ca64fa51e1ce994354ace4b8438b3f740425a05afeb8df12dd5dadbf6b0839a08dbda56c470d7943c0383854c4fb1ae40ab874eb10427a
   languageName: node
   linkType: hard
 

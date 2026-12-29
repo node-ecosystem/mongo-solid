@@ -73,8 +73,8 @@ export const docToString = function (input: BSONValues): string | number | boole
   }
 
   /**
-  See similar toString in BSON_TO_JS_STRING in src/utils/mongodb-query-parser/stringify.ts for the reverse operation (string to BSON)
-  @link https://github.com/mongodb-js/devtools-shared/blob/main/packages/query-parser/src/stringify.ts
+  See similar toString in BSON_TO_JS_STRING in @mongodb-js/shell-bson-parser stringify.ts for the reverse operation (string to BSON)
+  @link https://github.com/mongodb-js/devtools-shared/blob/main/packages/shell-bson-parser/src/stringify.ts
   */
   // Object with specific constructor (BSON types, Date, etc.)
   if (typeof input === 'object') {

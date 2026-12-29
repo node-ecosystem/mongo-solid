@@ -15,7 +15,7 @@ export default async function pageDocument(query: {
   const { error } = checkDatabaseCollection(database, collection)
   if (error) throw new HTTPException(404, { message: error })
 
-  const queryOptions = getQueryOptions(query)
+  const queryOptions = await getQueryOptions(query)
   const _collection = globalThis.mongo.mongoClient.db(database).collection(collection)
   const { count, items } = await getItemsAndCount(query, queryOptions, _collection, config)
   const { columns, docs } = getColumnsAndSetDocs(items)

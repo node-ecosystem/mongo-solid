@@ -15,7 +15,7 @@ export default async function collectionExport({ database, collection, query }: 
   const { error } = checkDatabaseCollection(database, collection)
   if (error) throw new HTTPException(404, { message: error })
 
-  const cursor = globalThis.mongo.mongoClient.db(database).collection(collection).find(getQuery(query), getQueryOptions(query))
+  const cursor = globalThis.mongo.mongoClient.db(database).collection(collection).find(await getQuery(query), await getQueryOptions(query))
   const webStream = ReadableStream.from(generateCollectionJson(cursor))
   const filename = encodeURI(collection)
   // @ts-expect-error Response should be from Node.js, not from the DOM lib

@@ -15,7 +15,7 @@ export const data = async (pageContext: PageContextServer<DataCollection>) => {
     const search = Object.fromEntries(url.searchParams.entries())
     const { error } = checkDatabaseCollection(dbName, collectionName)
     if (error) throw render(404, error)
-    const queryOptions = getQueryOptions(search)
+    const queryOptions = await getQueryOptions(search)
     const { mongo } = globalThis
     // TODO check if use this
     // const collection = mongo.connections[dbName].db.collection(collectionName)

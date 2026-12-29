@@ -1,7 +1,6 @@
-import toBSON from 'mongodb-query-parser-esm'
-
 import { isPlainObject } from './common'
 import isValidQuery from './isValidQuery'
+import toBSON from '@/utils/toBSON'
 
 const AGGREGATION_STAGES: ReadonlySet<string> = new Set([
   // Common
@@ -41,7 +40,7 @@ export type ReturnValidation = { error?: string }
 /**
 Validates a string as a MongoDB aggregation pipeline.
 */
-export function isValidAggregation(str: string): ReturnValidation {
+export async function isValidAggregation(str: string): Promise<ReturnValidation> {
   if (!str?.trim()) {
     return { error: 'Empty' }
   }
@@ -49,7 +48,7 @@ export function isValidAggregation(str: string): ReturnValidation {
   let pipeline: unknown
 
   try {
-    pipeline = toBSON(str)
+    pipeline = await toBSON(str)
   } catch (error) {
     return {
       error: `Invalid syntax: ${(error as Error).message}`
@@ -150,7 +149,7 @@ export function isValidAggregation(str: string): ReturnValidation {
           }
         }
         // Re-stringify the object to pass it to the query validation
-        const { error } = isValidQuery(JSON.stringify(stageValue))
+        const { error } = await isValidQuery(JSON.stringify(stageValue))
         if (error) {
           // Propagate the specific error raised by isValidQuery!
           return {

@@ -1,7 +1,7 @@
 import { Binary, ObjectId, type Sort, type SortDirection } from 'mongodb'
-import toBSON from 'mongodb-query-parser-esm'
 
 import config from '@/server/config'
+import toBSON from '@/utils/toBSON'
 
 type Projection = {
   [field: string]: number
@@ -33,9 +33,9 @@ type Pipeline = Stage[]
 // This function as the name suggests attempts to parse
 // the free form string in to BSON, since the possibilities of failure
 // are higher, this function uses a try..catch
-const toSafeBSON = (string: string) => {
+const toSafeBSON = async (string: string) => {
   try {
-    return toBSON(string)
+    return await toBSON(string)
   } catch {
     return
   }
@@ -68,7 +68,7 @@ const getProjection = (projection: string) => {
   return toSafeBSON(projection)
 }
 
-export const getQueryOptions = (query: QueryParameter): QueryOptions => {
+export const getQueryOptions = async (query: QueryParameter): Promise<QueryOptions> => {
   const queryOptions: QueryOptions = {
     limit: config.options.documentsPerPage
   }
@@ -79,7 +79,7 @@ export const getQueryOptions = (query: QueryParameter): QueryOptions => {
     queryOptions.skip = (+query.page - 1) * queryOptions.limit
   }
   if (query.projection) {
-    queryOptions.projection = getProjection(query.projection)
+    queryOptions.projection = await getProjection(query.projection)
   }
   return queryOptions
 }
@@ -99,7 +99,7 @@ const converters = {
  * Simple/Advanced parameters input.
  * Returns {} if no query parameters were passed in request.
  */
-export const getQuery = (query: QueryParameter): MongoDocument | Pipeline => {
+export const getQuery = async (query: QueryParameter): Promise<MongoDocument | Pipeline> => {
   const { key, value } = query
   if (key && value) {
     // if it is a simple query
@@ -107,7 +107,7 @@ export const getQuery = (query: QueryParameter): MongoDocument | Pipeline => {
     const { type } = query
     if (type as keyof typeof converters in converters) {
       // 1. fist convert value to its actual type
-      const realValue = converters[type as keyof typeof converters](value)
+      const realValue = await converters[type as keyof typeof converters](value)
 
       // 2. then set query to it
       return { [key]: realValue }
@@ -117,7 +117,7 @@ export const getQuery = (query: QueryParameter): MongoDocument | Pipeline => {
   const { query: jsonQuery } = query
   if (jsonQuery) {
     // if it is a complex query, take it as is
-    const result = toSafeBSON(jsonQuery)
+    const result = await toSafeBSON(jsonQuery)
     if (result) {
       return result as Pipeline
     }
@@ -201,7 +201,7 @@ export const getItemsAndCount = async (
   collection: import('mongodb').Collection<MongoDocument>,
   config: Config
 ) => {
-  let query = getQuery(queryParameters)
+  let query = await getQuery(queryParameters)
   if (queryParameters.aggregate === 'true' && query.constructor.name === 'Array') {
     if (query.length > 0) {
       const queryAggregate = getAggregatePipeline(query as Pipeline, queryOptions)
