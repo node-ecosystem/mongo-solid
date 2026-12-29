@@ -5,24 +5,14 @@ import NavBarMobile from './NavBarMobile'
 
 const NavBar: Component<{ data: DataLayout }> = (props) => {
   return (
-    <nav class="bg-gray-800 text-neutral-content shadow-lg">
-      <div class="mx-auto flex md:container">
-        {/* Section #1 → Use z-index to go on top of other div sections */}
-        <div class="z-1">
-          <div class="md:hidden">
-            <NavBarMobile data={props.data} />
-          </div>
-        </div>
+    // Theme colors: a dark bar with light text in the light theme as in the dark one
+    <nav class="bg-neutral text-neutral-content shadow-lg" aria-label="Main">
+      <div class="md:hidden">
+        <NavBarMobile data={props.data} />
+      </div>
 
-        {/* Section #2 */}
-        <div>
-          <div class="hidden md:block">
-            <NavBarDesktop data={props.data} />
-          </div>
-        </div>
-
-        {/* Section #3 */}
-        <div />
+      <div class="hidden md:block">
+        <NavBarDesktop data={props.data} />
       </div>
     </nav>
   )

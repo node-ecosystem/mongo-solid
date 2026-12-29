@@ -16,9 +16,7 @@ export const Layout: ParentComponent = (props) => {
   const App = () => (
     <main>
       <header class="sticky top-0 z-40">
-        <div class="px-8">
-          <NavBar data={data} />
-        </div>
+        <NavBar data={data} />
       </header>
 
       <div class="px-24">
