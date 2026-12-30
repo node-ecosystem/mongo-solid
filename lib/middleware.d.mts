@@ -1,0 +1,58 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+
+import type { MongoClientOptions } from 'mongodb'
+
+export interface Connection {
+  /** MongoDB connection string. Without `admin`, it has to name the database to open. */
+  connectionString: string
+  /** Prefix of the databases of this connection, when there are several connections. */
+  connectionName?: string
+  /** Options of the MongoDB driver. */
+  connectionOptions?: MongoClientOptions
+  /** List every database of the server and show statistics. */
+  admin?: boolean
+  /** Let queries and aggregations use temporary files. */
+  allowDiskUse?: boolean
+  /** Avoid what Amazon DocumentDB does not support. */
+  awsDocumentDb?: boolean
+}
+
+/** What is left out keeps the value of its `ME_CONFIG_*` environment variable. */
+export interface Config {
+  /** One connection, or a list of them. */
+  mongodb?: Partial<Connection> | Connection[]
+  site?: {
+    /** The path the application is mounted at: `/mongo-solid`. At the root by default. */
+    baseUrl?: string
+  }
+  options?: {
+    /** Refuse every change. */
+    readOnly?: boolean
+    /** Refuse deletions. */
+    noDelete?: boolean
+    /** Hide the export buttons. */
+    noExport?: boolean
+    /** Ask for a password. It is only asked when `NODE_ENV` is `production`. */
+    auth?: {
+      enabled?: boolean
+      /** Name of the cookie that keeps the login. */
+      authCookieKey?: string
+      /** The password. */
+      authCookiePassword?: string
+    }
+  }
+}
+
+/** A middleware for Express, Connect and `node:http`, which also carries its Fetch API handler. */
+export interface MongoSolid {
+  (req: IncomingMessage, res: ServerResponse, next?: (error?: unknown) => void): void | Promise<void>
+  /** For what serves a Fetch API handler: Hono, Bun, Deno. Give it the request with its whole URL. */
+  fetch: (request: Request) => Response | Promise<Response>
+}
+
+/**
+The application, to mount in another one at `config.site.baseUrl`.
+
+It can be set up once per process.
+*/
+export default function mongoSolid(config?: Config): Promise<MongoSolid>

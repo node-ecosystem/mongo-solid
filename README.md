@@ -22,6 +22,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
 - Optional password in production
+- Runs on its own, under a base URL, or mounted in an Express, Connect or Hono application
 - Works on small screens
 
 ## Requirements
@@ -71,6 +72,39 @@ Everything is configured with environment variables. The ones used most:
 
 The full list, including TLS, is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
+## Mounting in an application
+
+Like mongo-express, the package is also a middleware. Give it the path it is mounted at as `site.baseUrl`:
+
+```js
+import express from 'express'
+import mongoSolid from 'mongo-solid'
+
+const app = express()
+
+app.use('/mongo-solid', await mongoSolid({
+  site: { baseUrl: '/mongo-solid' },
+  mongodb: { connectionString: 'mongodb://localhost:27017', admin: true }
+}))
+```
+
+The same function serves Connect and `node:http`. For a server made of Fetch API handlers, such as Hono, it carries one as `fetch`:
+
+```js
+import { Hono } from 'hono'
+import mongoSolid from 'mongo-solid'
+
+const app = new Hono()
+const { fetch } = await mongoSolid({ site: { baseUrl: '/mongo-solid' } })
+
+app.all('/mongo-solid', (c) => fetch(c.req.raw))
+app.all('/mongo-solid/*', (c) => fetch(c.req.raw))
+```
+
+What the configuration leaves out keeps the value of its `ME_CONFIG_*` variable. The options, and what to know before mounting, are in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#middleware).
+
+To serve the `mongo-solid` command itself under a path, behind a reverse proxy for instance, set `ME_CONFIG_SITE_BASEURL=/mongo-solid`.
+
 ## Running from source
 
 This needs [Yarn 4](https://yarnpkg.com), provided by Corepack (`corepack enable`):
@@ -115,8 +149,9 @@ Other ways to run it:
 ## Security
 
 - **Without a password, access is open.** Anyone who can reach the server has the rights of the connection string.
+- **Mounted in an application, it is as reachable as that application.** Put the authentication of the application in front of the path it is mounted at.
 - **The server listens on every network interface**, not only on `localhost`. Other machines of the network can reach it unless a firewall stops them.
-- **The password is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it.
+- **The password is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it, and neither does the middleware in an application that does not run in production.
 - **The password is a convenience, not a security boundary.** It is a single shared secret kept in a cookie, and its default value is public. Put Mongo Solid behind a VPN or a reverse proxy that authenticates users if it must be reachable from outside.
 - **The login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
 - **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.
@@ -126,7 +161,7 @@ Other ways to run it:
 ## Documentation
 
 - [Usage](docs/USAGE.md): searching, document syntax and BSON types, import and export, limitations
-- [Configuration](docs/CONFIGURATION.md): every environment variable
+- [Configuration](docs/CONFIGURATION.md): every environment variable, and the configuration of the middleware
 - [Docker](docker/DOCKER.md): building the image and running it with Compose
 - [Development](docs/DEVELOPMENT.md): project layout, scripts, tests
 
@@ -138,8 +173,8 @@ These mongo-express features are not available. Their `ME_CONFIG_*` variables ar
 - GridFS
 - Database whitelist and blacklist
 - Health check endpoint
-- Serving under a base URL, and HTTPS termination by the application
-- Configuring several connections (the server code handles them, but no variable declares them)
+- HTTPS termination by the application
+- Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)
 - Choosing the number of documents per page (it is 10)
 
 Upstream changes to evaluate:

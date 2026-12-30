@@ -1,3 +1,4 @@
+import { withBase } from '@/utils/withBase'
 import { HEADERS } from "./getHeaders"
 
 export default async function fetchWithRetries(
@@ -10,7 +11,7 @@ export default async function fetchWithRetries(
 
   for (let i = 0; i < retries; i++) {
     try {
-      const response = await fetch(url, {
+      const response = await fetch(withBase(url), {
         method: 'POST',
         body,
         headers: HEADERS

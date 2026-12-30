@@ -4,8 +4,8 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { serve } from '@hono/node-server'
-import { serveStatic } from '@hono/node-server/serve-static'
-import { Hono } from 'hono/quick'
+
+import mongoSolid from '../lib/middleware.mjs'
 
 const HELP = `Usage: mongo-solid [options]
 
@@ -65,27 +65,15 @@ process.env.NODE_ENV ??= 'production'
 if (options.url) process.env.ME_CONFIG_MONGODB_URL = options.url
 if (options.admin) process.env.ME_CONFIG_MONGODB_ENABLE_ADMIN = 'true'
 
-const { default: vikeApp, hasConnectionString } = await import('../dist/server/index.mjs')
-
-if (!hasConnectionString) {
-  fail('No MongoDB connection string configured: pass --url <url> or set ME_CONFIG_MONGODB_URL.')
-}
-
-const app = new Hono()
-
-if (process.env.ENTRY_NODE === 'true') {
-  app.use((await import('hono/compress')).compress())
-}
-
-app.use('*', serveStatic({ root: path.join(root, 'dist', 'client') }))
-
-app.route('/', vikeApp)
+const { fetch } = await mongoSolid().catch((error) => {
+  fail(error.code === 'ERR_MONGO_SOLID_CONFIG' ? error.message : error)
+})
 
 serve({
-  fetch: app.fetch,
+  fetch,
   port
 }, (info) => {
-  console.log(`🚀 Server is running at http://localhost:${info.port}`)
+  console.log(`🚀 Server is running at http://localhost:${info.port}${process.env.ME_CONFIG_SITE_BASEURL}`)
 }).on('error', (error) => {
   fail(error.code === 'EADDRINUSE' ? `Port ${port} is already in use: choose another one with --port.` : error)
 })

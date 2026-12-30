@@ -20,6 +20,13 @@
   ],
   "license": "MIT",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/middleware.d.mts",
+      "default": "./lib/middleware.mjs"
+    },
+    "./package.json": "./package.json"
+  },
   "bin": "bin/mongo-solid.mjs",
   "packageManager": "yarn@4.19.0",
   "repository": {
@@ -45,7 +52,8 @@
   },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "lib"
   ],
   "dependencies": {
     "@hono/node-server": "^2.2.0",

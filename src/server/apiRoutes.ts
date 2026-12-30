@@ -2,26 +2,30 @@ import { type Context, Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 
 import api from './api'
-import { ConfigDefault, IS_PRODUCTION } from '../../config.default'
-
-const { enabled: isAuthEnabled, authCookieKey, authCookiePassword } = ConfigDefault.options.auth
+import config from './config'
+import { IS_PRODUCTION } from '../../config.default'
 
 const apiRoutes = new Hono()
 
 apiRoutes.post('/login', async (c: Context) => {
-  if (!IS_PRODUCTION || !isAuthEnabled) return c.json({ success: true })
+  // Read on each request: the middleware sets the configuration after this module is imported
+  const { enabled, authCookieKey, authCookiePassword } = config.options.auth
+  if (!IS_PRODUCTION || !enabled) return c.json({ success: true })
   const { password } = await c.req.json<{ password: string }>()
   if (password === authCookiePassword) {
-    c.header('Set-Cookie', `${authCookieKey}=${authCookiePassword}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=34560000`) // 400 days
+    // Sent back to the application only, not to what else is served next to its base URL
+    const path = config.site.baseUrl.replace(/\/$/, '') || '/'
+    c.header('Set-Cookie', `${authCookieKey}=${authCookiePassword}; HttpOnly; Secure; SameSite=Lax; Path=${path}; Max-Age=34560000`) // 400 days
     return c.json({ success: true })
   }
   return c.json({ error: 'Unauthorized' }, 401)
 })
 
 apiRoutes.post('/:functionName', async (c: Context) => {
+  const { enabled, authCookieKey, authCookiePassword } = config.options.auth
   if (
     IS_PRODUCTION
-    && isAuthEnabled
+    && enabled
     && !c.req.raw.headers.get('cookie')?.includes(`${authCookieKey}=${authCookiePassword}`)
   ) return c.json({ error: 'Not authenticated' }, 401)
   const functionName = c.req.param('functionName') as keyof typeof api

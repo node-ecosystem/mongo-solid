@@ -1,6 +1,7 @@
 import { For, Show, type Component, type StoreSetter } from 'solid-js'
 import { navigate } from 'vike-lite/client/router'
 
+import { withBase } from '@/utils/withBase'
 import DeleteDocument from './DeleteDocument'
 import JsonViewer from './JsonViewer'
 
@@ -66,7 +67,7 @@ const DocumentList: Component<{
               if (e.target === e.currentTarget) {
                 if (e.ctrlKey || e.metaKey || e.button === 1) {
                   // Open in new tab on Ctrl/Cmd+Click or Middle-Click
-                  window.open(docUrl(), '_blank')
+                  window.open(withBase(docUrl()), '_blank')
                 } else if (e.button === 0) {
                   // Navigate in current tab on normal left click
                   await navigate(docUrl())

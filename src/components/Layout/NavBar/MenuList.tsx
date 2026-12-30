@@ -1,6 +1,7 @@
 import { For, Show, type Component } from 'solid-js'
 
 import IconChevron from '@/components/Icons/IconChevron'
+import { withBase } from '@/utils/withBase'
 
 const ITEM_CLASS = 'flex items-center gap-1 rounded-md px-2 py-1 text-sm hover:bg-current/10'
 
@@ -97,7 +98,7 @@ const MenuList: Component<{
   // Only the pages below a database carry its collections
   const collections = () => ('collections' in props.data && props.data.collections) || []
 
-  const getDatabaseHref = (database: string) => `/db/${encodeURIComponent(database)}`
+  const getDatabaseHref = (database: string) => withBase(`/db/${encodeURIComponent(database)}`)
 
   return (
     <div class={props.vertical ? 'flex flex-col gap-2' : 'flex min-w-0 flex-1 flex-wrap items-center gap-x-2'}>

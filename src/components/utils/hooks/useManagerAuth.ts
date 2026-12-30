@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js'
 import { reload } from 'vike-lite/client/router'
 
+import { withBase } from '@/utils/withBase'
 import { HEADERS } from '../getHeaders'
 
 export function useManagerAuth(isAuthorizedByServer: () => boolean) {
@@ -9,7 +10,7 @@ export function useManagerAuth(isAuthorizedByServer: () => boolean) {
   // Resolves with what went wrong, or with nothing once logged in
   const login = async (value: string): Promise<string | undefined> => {
     try {
-      const res = await fetch('/api/login', {
+      const res = await fetch(withBase('/api/login'), {
         method: 'POST',
         headers: HEADERS,
         body: JSON.stringify({ password: value })

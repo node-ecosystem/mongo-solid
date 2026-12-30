@@ -5,6 +5,7 @@ import ExportCollectionButton from '@/components/common/ExportCollectionButton'
 import ImportCollectionButton from '@/components/common/ImportCollectionButton'
 import apiCall from '@/components/common/functions/apiCall'
 import IconVisibility from '@/components/Icons/IconVisibility'
+import { withBase } from '@/utils/withBase'
 import CreateCollection from './CreateCollection'
 
 const ShowCollections: Component<{
@@ -12,6 +13,8 @@ const ShowCollections: Component<{
   data: DataDB
   setData: StoreSetter<DataDB>
 }> = (props) => {
+  const getCollectionHref = (collection: string) => withBase(`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`)
+
 
   return (
     <div class="my-2 rounded-box border border-base-300">
@@ -30,7 +33,7 @@ const ShowCollections: Component<{
                   <td class="p-0.5">
                     <a
                       class="btn w-full bg-green-600 whitespace-nowrap btn-sm"
-                      href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}
+                      href={getCollectionHref(collection)}
                       aria-label={`View ${collection}`}
                     >
                       <IconVisibility />
@@ -61,7 +64,7 @@ const ShowCollections: Component<{
 
                   {/* The name takes the room left, and wraps instead of spilling over its neighbours */}
                   <td class="w-full p-0.5">
-                    <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={`/db/${encodeURIComponent(props.data.selectedDatabase)}/${encodeURIComponent(collection)}`}>
+                    <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={getCollectionHref(collection)}>
                       <h6>{collection}</h6>
                     </a>
                   </td>

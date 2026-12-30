@@ -3,12 +3,15 @@ import { type Component, For, Show, type StoreSetter } from 'solid-js'
 import DeleteDialog from '@/components/common/DeleteDialog'
 import apiCall from '@/components/common/functions/apiCall'
 import IconVisibility from '@/components/Icons/IconVisibility'
+import { withBase } from '@/utils/withBase'
 import CreateDatabase from './CreateDatabase'
 
 const ShowDatabases: Component<{
   data: DataIndex
   setData: StoreSetter<any>
 }> = (props) => {
+  const getDatabaseHref = (database: string) => withBase(`/db/${encodeURIComponent(database)}`)
+
   return (
     <div class="my-2 rounded-box border border-base-300">
       <CreateDatabase data={props.data} setData={props.setData} />
@@ -19,7 +22,7 @@ const ShowDatabases: Component<{
             {(database) => (
               <tr>
                 <td class="p-0.5">
-                  <a class="btn w-full bg-green-600 whitespace-nowrap btn-sm" href={`/db/${encodeURIComponent(database)}`} aria-label={`View ${database}`}>
+                  <a class="btn w-full bg-green-600 whitespace-nowrap btn-sm" href={getDatabaseHref(database)} aria-label={`View ${database}`}>
                     <IconVisibility />
 
                     <span class="hidden sm:inline">View</span>
@@ -28,7 +31,7 @@ const ShowDatabases: Component<{
 
                 {/* The name takes the room left, and wraps instead of spilling over its neighbours */}
                 <td class="w-full p-0.5">
-                  <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={`/db/${encodeURIComponent(database)}`}>
+                  <a class="btn h-auto min-h-8 w-full py-1 wrap-anywhere" href={getDatabaseHref(database)}>
                     <h6>{database}</h6>
                   </a>
                 </td>

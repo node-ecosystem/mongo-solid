@@ -142,18 +142,15 @@ export const ConfigDefault = {
     console: true,
 
     // TODO add to README
-    auth: (() => {
+    auth: {
       // set to true if you want to authenticate mongo-solid logins
       // against credentials stored in browser local storage (in addition to basic auth)
-      const enabled = getBoolean(getFileEnv('ME_CONFIG_AUTH_COOKIE_ENABLED'))
-      return enabled ? {
-        enabled,
-        // key to lookup in browser local storage for username
-        authCookieKey: getFileEnv('ME_CONFIG_AUTH_COOKIE_KEY') || 'mongo-solid-key',
-        // key to lookup in browser local storage for password
-        authCookiePassword: getFileEnv('ME_CONFIG_AUTH_COOKIE_PASSWORD') || 'mongo-solid-password'
-      } : { enabled }
-    })(),
+      enabled: getBoolean(getFileEnv('ME_CONFIG_AUTH_COOKIE_ENABLED')),
+      // key to lookup in browser local storage for username
+      authCookieKey: getFileEnv('ME_CONFIG_AUTH_COOKIE_KEY') || 'mongo-solid-key',
+      // key to lookup in browser local storage for password
+      authCookiePassword: getFileEnv('ME_CONFIG_AUTH_COOKIE_PASSWORD') || 'mongo-solid-password'
+    },
 
     // documentsPerPage: how many documents you want to see at once in collection view
     documentsPerPage: 10,

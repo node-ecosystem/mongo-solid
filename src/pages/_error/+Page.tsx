@@ -1,5 +1,7 @@
 import { usePageContext } from 'vike-lite-solid'
 
+import { withBase } from '@/utils/withBase'
+
 export default function Page() {
   const pageContext = usePageContext()
   return (
@@ -10,7 +12,7 @@ export default function Page() {
         {pageContext.errorMessage ?? (pageContext.is404 ? 'Page Not Found' : 'Internal Server Error')}
       </p>
 
-      <a class="btn" href="/">Back to the databases</a>
+      <a class="btn" href={withBase('/')}>Back to the databases</a>
     </div>
   )
 }

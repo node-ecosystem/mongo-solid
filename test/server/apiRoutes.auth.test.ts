@@ -11,6 +11,7 @@ process.env.ME_CONFIG_AUTH_COOKIE_PASSWORD = 's3cret'
 
 const { default: api } = await import('@/server/api')
 const { default: apiRoutes } = await import('@/server/apiRoutes')
+const { configure } = await import('@/server/config')
 const { getIsAuthorized } = await import('@/utils/getIsAuthorized')
 
 const post = (functionName: string, payload: unknown, cookie?: string) => {
@@ -43,8 +44,18 @@ describe('cookie authentication in production', () => {
 
       assert.equal(login.status, 200)
       assert.ok(attributes.includes('HttpOnly'))
+      assert.ok(attributes.includes('Path=/'))
       assert.equal(response.status, 200)
       assert.equal(handler.mock.callCount(), 1)
+    })
+
+    it('keeps the cookie to the base URL the application is mounted at', async () => {
+      configure({ site: { baseUrl: '/mongo-solid/' } })
+
+      const login = await post('login', { password: 's3cret' })
+      configure({ site: { baseUrl: '/' } })
+
+      assert.ok(login.headers.get('set-cookie')!.split('; ').includes('Path=/mongo-solid'))
     })
   })
 

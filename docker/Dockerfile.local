@@ -57,6 +57,7 @@ RUN yarn config set nodeLinker node-modules \
 && rm -rf .yarn .yarnrc.yml yarn.lock
 
 COPY bin/mongo-solid.mjs bin/mongo-solid.mjs
+COPY lib/middleware.mjs lib/middleware.mjs
 
 # Override some config defaults with values that will work better for docker
 ENV NODE_ENV=production \

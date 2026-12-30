@@ -7,10 +7,13 @@ import { renderPage } from 'vike-lite/server'
 import apiRoutes from './apiRoutes'
 import config from './config'
 
-// config.mongodb is either one connection or a list of them
-export const hasConnectionString = [config.mongodb].flat().some((connection) => connection.connectionString)
+export { configure } from './config'
 
-const app = new Hono()
+// config.mongodb is either one connection or a list of them
+export const hasConnectionString = () => [config.mongodb].flat().some((connection) => connection.connectionString)
+
+// The base URL, when there is one, is part of the path of every request
+const app = new Hono().basePath(import.meta.env.BASE_URL)
 
 // app.use(logger())
 

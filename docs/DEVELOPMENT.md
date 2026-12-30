@@ -49,7 +49,8 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |
 | `src/server/utils/` | The export of a collection in each format. |
 | `src/utils/` | Queries, validations and conversions, shared by the server and the components. |
-| `bin/mongo-solid.mjs` | The `mongo-solid` command of the npm package, which is the production server: its options, static files, then the application. |
+| `lib/middleware.mjs` | The entry of the npm package: sets the built server up with a configuration and a base URL, adds the static files, and returns it as a middleware. Its types are in `lib/middleware.d.mts`. |
+| `bin/mongo-solid.mjs` | The `mongo-solid` command of the npm package, which is the production server: its options, then the middleware on a port. |
 | `api/ssr.js`, `vercel.json` | The entry and the settings for Vercel. |
 | `docker/` | The image and the Compose files. |
 | `test/` | The tests, laid out like `src/`. |
@@ -64,6 +65,22 @@ To add a function, create its file and list it in `src/server/api/index.ts`. The
 - Call `connectClient()` before reading the databases or collections.
 - Open a database with `getDb(database)`, which finds the connection it belongs to.
 - Throw an `HTTPException` for an expected failure. Its message is shown to the user; any other error is answered with a generic 500.
+
+## The base URL
+
+The npm package is mounted at any path, so nothing in the application may assume it is served from the root:
+
+- Write the URLs of the application with `withBase()` from `src/utils/withBase.ts`: `withBase('/db/shop')` for an `href`, a `fetch()` or a `window.open()`. `navigate()` adds the base by itself, so it takes the path alone.
+- The server knows the base as `config.site.baseUrl`. The routes of `src/server/index.ts` are already below it.
+
+`yarn dev` always serves from the root, where a forgotten `withBase()` goes unnoticed. To try a base URL, add `ME_CONFIG_SITE_BASEURL=/mongo-solid` to `.env` and run the build, which is then at <http://localhost:3000/mongo-solid>:
+
+```sh
+yarn build
+yarn preview
+```
+
+One build serves every base URL. Vite and vike-lite fix it when building, so `mountableBuild()` in `vite.config.ts` makes the built code read it when it runs: from `ME_CONFIG_SITE_BASEURL` on the server, which `lib/middleware.mjs` sets, and in the browser from a script of `src/pages/+Head.tsx`. It also keeps vike-lite in production whatever the `NODE_ENV` of the application the package is mounted in. The build fails if a new version of vike-lite reads the base URL in a way it does not recognise.
 
 ## Tests
 
@@ -84,7 +101,7 @@ yarn node --import ./test/register.mjs --test test/utils/queries.test.ts
 
 ## Releasing
 
-The npm package holds `bin/` and the build in `dist/`, nothing of the sources. `npm pack --dry-run`, after `yarn build`, lists what would be published.
+The npm package holds `bin/`, `lib/` and the build in `dist/`, nothing of the sources. `npm pack --dry-run`, after `yarn build`, lists what would be published.
 
 [publish.yml](../.github/workflows/publish.yml) publishes it:
 
@@ -95,7 +112,7 @@ The workflow builds the application, publishes the package to npm and creates th
 
 ## Conventions
 
-- A package goes in `dependencies` only if the built server or `bin/mongo-solid.mjs` imports it when running: those are installed along with the npm package. What Vite bundles goes in `devDependencies`.
+- A package goes in `dependencies` only if the built server, `lib/middleware.mjs` or `bin/mongo-solid.mjs` imports it when running: those are installed along with the npm package. What Vite bundles goes in `devDependencies`.
 - Never put `config` or `config.options` in the data of a page. That data is embedded in the HTML of every visitor, logged in or not, and the configuration holds the password. An option the interface needs is added to the list in `src/server/clientOptions.ts`.
 - Import the BSON classes from `mongodb`, not from `bson`. The `bson` dependency stays in `package.json` because the document parser requires it.
 - No semicolons, single quotes, no trailing commas: `yarn lint` enforces them.

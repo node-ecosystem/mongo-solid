@@ -2,6 +2,7 @@ import { reconcile, type StoreSetter } from 'solid-js'
 
 import type { ApiRoutesMap } from '@/server/api'
 import { HEADERS } from '@/components/utils/getHeaders'
+import { withBase } from '@/utils/withBase'
 
 type BaseStore = { error?: string | null;[key: string]: any }
 
@@ -19,7 +20,7 @@ const apiCall = async <U extends keyof ApiRoutesMap, TStore extends BaseStore>(
     if (isFormData && finalHeaders && 'Content-Type' in finalHeaders) delete (finalHeaders as any)['Content-Type']
 
     const fetchBody = isFormData ? body : JSON.stringify(body)
-    const response = await fetch(url, {
+    const response = await fetch(withBase(url), {
       method: 'POST',
       headers: finalHeaders,
       body: fetchBody
