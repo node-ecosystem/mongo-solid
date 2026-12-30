@@ -66,30 +66,6 @@ export const mapServerStats = (serverStatus: ServerStatus) => ({
       }
     })
   }),
-  /* (?) deprecated */ ...('backgroundFlushing' in serverStatus && {
-    diskFlushes: {
-      label: 'Disk Flushes',
-      value: serverStatus.backgroundFlushing.flushes
-    },
-    ...('last_finished' in serverStatus.backgroundFlushing && {
-      lastFlush: {
-        label: 'Last Flush',
-        value: serverStatus.backgroundFlushing.last_finished.toDateString()
-      }
-    }),
-    ...('total_ms' in serverStatus.backgroundFlushing && {
-      timeSpentFlushing: {
-        label: 'Time Spent Flushing',
-        value: `${serverStatus.backgroundFlushing.total_ms} ms`
-      }
-    }),
-    ...('average_ms' in serverStatus.backgroundFlushing && {
-      averageFlushTime: {
-        label: 'Average Flush Time',
-        value: `${serverStatus.backgroundFlushing.average_ms} ms`
-      }
-    })
-  }),
   totalInserts: {
     label: 'Total Inserts',
     value: serverStatus.opcounters.insert
@@ -117,28 +93,10 @@ export const mapDatabaseStats = (dbStats: DbStats) => ({
     label: 'Total Collections (incl. system.namespaces)',
     value: dbStats.collections
   },
-  /* (?) deprecated */ ...('dataFileVersion' in dbStats && {
-    dataFileVersion: {
-      label: 'Data File Version',
-      value: `${dbStats.dataFileVersion.major}.${dbStats.dataFileVersion.minor}`
-    }
-  }),
   dataSize: {
     label: 'Data Size',
     value: bytesToSize(dbStats.dataSize)
   },
-  /* (?) deprecated */ ...('extentFreeList' in dbStats && {
-    extentFreeListNum: {
-      label: 'Extents Free List',
-      value: dbStats.extentFreeList.num
-    }
-  }),
-  /* (?) deprecated */ ...('fileSize' in dbStats && {
-    fileSize: {
-      label: 'File Size',
-      value: bytesToSize(dbStats.fileSize)
-    }
-  }),
   indexes: {
     label: 'Total Indexes',
     value: dbStats.indexes
@@ -148,12 +106,6 @@ export const mapDatabaseStats = (dbStats: DbStats) => ({
     original: dbStats.indexSize,
     value: bytesToSize(dbStats.indexSize)
   },
-  /* (?) deprecated */ ...('numExtents' in dbStats && {
-    numExtents: {
-      label: 'Total Extents',
-      value: dbStats.numExtents.toString()
-    }
-  }),
   objects: {
     label: 'Total Documents',
     value: dbStats.objects
@@ -189,17 +141,5 @@ export const mapStorageStats = (storageStats: CollStats['storageStats']) => ({
   totalIndexSize: {
     label: 'Total index size',
     value: bytesToSize(storageStats.totalIndexSize)
-  },
-  /* (?) deprecated */ ...('paddingFactor' in storageStats && {
-    paddingFactor: {
-      label: 'Padding factor',
-      value: storageStats.paddingFactor
-    }
-  }),
-  /* (?) deprecated */ ...('numExtents' in storageStats && {
-    numExtents: {
-      label: 'Extents',
-      value: storageStats.numExtents
-    }
-  })
+  }
 })
