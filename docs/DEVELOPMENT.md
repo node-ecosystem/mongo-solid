@@ -49,7 +49,7 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |
 | `src/server/utils/` | The export of a collection in each format. |
 | `src/utils/` | Queries, validations and conversions, shared by the server and the components. |
-| `scripts/startServer.mjs` | The production server: static files, then the application. |
+| `bin/mongo-solid.mjs` | The `mongo-solid` command of the npm package, which is the production server: its options, static files, then the application. |
 | `api/ssr.js`, `vercel.json` | The entry and the settings for Vercel. |
 | `docker/` | The image and the Compose files. |
 | `test/` | The tests, laid out like `src/`. |
@@ -82,8 +82,20 @@ yarn node --import ./test/register.mjs --test test/utils/queries.test.ts
 - Components are not covered: only `.ts` modules can be loaded this way.
 - A known defect can be recorded as a test with the `todo` option. It runs and reports why it fails without failing the suite; remove the option once the defect is fixed.
 
+## Releasing
+
+The npm package holds `bin/` and the build in `dist/`, nothing of the sources. `npm pack --dry-run`, after `yarn build`, lists what would be published.
+
+[publish.yml](../.github/workflows/publish.yml) publishes it:
+
+1. Set the new `version` in `package.json`.
+2. Commit it with a message starting with `release:` and push to `master`.
+
+The workflow builds the application, publishes the package to npm and creates the GitHub release `v<version>`, whose notes are the features and fixes committed since the previous release. It needs the `NPM_TOKEN` secret in the `release` environment of the repository.
+
 ## Conventions
 
+- A package goes in `dependencies` only if the built server or `bin/mongo-solid.mjs` imports it when running: those are installed along with the npm package. What Vite bundles goes in `devDependencies`.
 - Never put `config` or `config.options` in the data of a page. That data is embedded in the HTML of every visitor, logged in or not, and the configuration holds the password. An option the interface needs is added to the list in `src/server/clientOptions.ts`.
 - Import the BSON classes from `mongodb`, not from `bson`. The `bson` dependency stays in `package.json` because the document parser requires it.
 - No semicolons, single quotes, no trailing commas: `yarn lint` enforces them.

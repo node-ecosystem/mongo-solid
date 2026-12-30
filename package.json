@@ -1,8 +1,26 @@
 {
   "name": "mongo-solid",
   "version": "0.1.0",
+  "description": "Web-based admin interface for MongoDB, built with SolidJS and Hono",
+  "keywords": [
+    "admin",
+    "administration",
+    "collection",
+    "database",
+    "GUI",
+    "hono",
+    "interface",
+    "manage",
+    "mongo",
+    "mongo-express",
+    "mongodb",
+    "solidjs",
+    "UI",
+    "web-based"
+  ],
   "license": "MIT",
   "type": "module",
+  "bin": "bin/mongo-solid.mjs",
   "packageManager": "yarn@4.19.0",
   "repository": {
     "type": "git",
@@ -19,16 +37,18 @@
     "build:client": "BUILD_TARGET=client vite build",
     "build:server": "BUILD_TARGET=server vite build",
     "prod": "NODE_ENV=production node dist/server/index.mjs",
-    "preview": "NODE_ENV=production node --env-file=.env scripts/startServer.mjs",
+    "preview": "NODE_ENV=production node --env-file=.env bin/mongo-solid.mjs",
     "lint": "eslint src/**/*.{ts,tsx} *.ts",
     "lint:test": "eslint test/**/*.ts",
     "test": "node --import ./test/register.mjs --test \"test/**/*.test.ts\"",
     "od": "yarn outdated"
   },
   "files": [
+    "bin",
     "dist"
   ],
   "dependencies": {
+    "@hono/node-server": "^2.2.0",
     "@mongodb-js/shell-bson-parser": "^2.2.15",
     "@solid-primitives/pagination": "^1.1.2",
     "@solidjs/web": "^2.0.6",
@@ -39,7 +59,6 @@
     "solid-js": "^2.0.6"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.2.0",
     "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",

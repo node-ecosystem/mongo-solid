@@ -27,31 +27,32 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 ## Requirements
 
 - Node.js 22.12 or later
-- [Yarn 4](https://yarnpkg.com), provided by Corepack (`corepack enable`)
 - A MongoDB server to connect to
 
 ## Quick start
 
-```sh
-git clone https://github.com/node-ecosystem/mongo-solid.git
-cd mongo-solid
-corepack enable
-yarn install
-```
-
-Create a `.env` file with the connection string. Without admin access it must name the database to open:
+Run it from npm with the connection string of your server. Without admin access it must name the database to open:
 
 ```sh
-ME_CONFIG_MONGODB_URL=mongodb://localhost:27017/mydb
+npx mongo-solid --url mongodb://localhost:27017/mydb
 ```
 
-Start the development server and open <http://localhost:3000>:
+Then open <http://localhost:3000>. To keep the `mongo-solid` command instead:
 
 ```sh
-yarn dev
+npm install -g mongo-solid
+mongo-solid --url mongodb://localhost:27017/mydb
 ```
 
-To list every database of the server and see its statistics, add `ME_CONFIG_MONGODB_ENABLE_ADMIN=true`. The user of the connection string needs the rights to list databases and read the server status.
+| Option | Description |
+| - | - |
+| `-U`, `--url <url>` | MongoDB connection string. Same as `ME_CONFIG_MONGODB_URL`. |
+| `-a`, `--admin` | List every database of the server and show its statistics. Same as `ME_CONFIG_MONGODB_ENABLE_ADMIN=true`. The user of the connection string needs the rights to list databases and read the server status. |
+| `-p`, `--port <port>` | Port to listen on. Same as `PORT`. |
+| `-V`, `--version` | Print the version. |
+| `-h`, `--help` | Print the options. |
+
+Other processes of the machine can see the arguments of a command: when the connection string holds a password, set `ME_CONFIG_MONGODB_URL` rather than passing `--url`.
 
 ## Configuration
 
@@ -70,19 +71,40 @@ Everything is configured with environment variables. The ones used most:
 
 The full list, including TLS, is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
-## Running in production
+## Running from source
 
-Build the application, then start it. `yarn preview` runs the build with `NODE_ENV=production` and reads the variables from `.env`:
+This needs [Yarn 4](https://yarnpkg.com), provided by Corepack (`corepack enable`):
+
+```sh
+git clone https://github.com/node-ecosystem/mongo-solid.git
+cd mongo-solid
+corepack enable
+yarn install
+```
+
+Create a `.env` file with the connection string:
+
+```sh
+ME_CONFIG_MONGODB_URL=mongodb://localhost:27017/mydb
+```
+
+Start the development server and open <http://localhost:3000>:
+
+```sh
+yarn dev
+```
+
+To run it in production, build the application, then start it. `yarn preview` runs the build with `NODE_ENV=production` and reads the variables from `.env`:
 
 ```sh
 yarn build
 yarn preview
 ```
 
-To take the variables from the environment instead of `.env`, start the server directly (shown for a POSIX shell; set `NODE_ENV` the way your shell does it otherwise):
+To take the variables from the environment instead of `.env`, run the command of the npm package directly. It accepts the same options:
 
 ```sh
-NODE_ENV=production yarn node scripts/startServer.mjs
+yarn node bin/mongo-solid.mjs
 ```
 
 Other ways to run it:
@@ -93,7 +115,8 @@ Other ways to run it:
 ## Security
 
 - **Without a password, access is open.** Anyone who can reach the server has the rights of the connection string.
-- **The password is only asked in production**, that is with `NODE_ENV=production`. `yarn dev` never asks for it.
+- **The server listens on every network interface**, not only on `localhost`. Other machines of the network can reach it unless a firewall stops them.
+- **The password is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it.
 - **The password is a convenience, not a security boundary.** It is a single shared secret kept in a cookie, and its default value is public. Put Mongo Solid behind a VPN or a reverse proxy that authenticates users if it must be reachable from outside.
 - **The login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
 - **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.

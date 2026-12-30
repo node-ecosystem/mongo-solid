@@ -5,6 +5,10 @@ import { Hono } from 'hono/quick'
 import { renderPage } from 'vike-lite/server'
 
 import apiRoutes from './apiRoutes'
+import config from './config'
+
+// config.mongodb is either one connection or a list of them
+export const hasConnectionString = [config.mongodb].flat().some((connection) => connection.connectionString)
 
 const app = new Hono()
 

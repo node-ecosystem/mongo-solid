@@ -6,9 +6,9 @@ Where the variables come from depends on how the application is started:
 
 | Started with | Variables read from |
 | - | - |
+| `mongo-solid`, from npm or as `yarn node bin/mongo-solid.mjs` | The environment. The `--url`, `--admin` and `--port` options take precedence over `ME_CONFIG_MONGODB_URL`, `ME_CONFIG_MONGODB_ENABLE_ADMIN` and `PORT`. |
 | `yarn dev` | The environment, and the `ME_CONFIG_*` variables of `.env`. Other variables of `.env` are not loaded. |
 | `yarn preview` | The environment, and every variable of `.env`. The file must exist. |
-| `yarn node scripts/startServer.mjs` | The environment only. |
 | Docker | The `ENV` of the image, overridden with `-e` or the `environment` of Compose. See [DOCKER.md](../docker/DOCKER.md). |
 
 Booleans are `true` or `false`, in any case. Any other value counts as `false`.
@@ -60,15 +60,15 @@ The login cookie is `Secure`, so the password only works over HTTPS or on `local
 
 | Name | Default | Description |
 | - | - | - |
-| `NODE_ENV` | | `production` turns on the password, when enabled, and permissive CORS headers. `yarn preview` and the Docker image set it. |
-| `PORT` | `3000` | Port of the server started by `scripts/startServer.mjs`. The development server always uses 3000. |
-| `ENTRY_NODE` | | `true` compresses the responses of the server started by `scripts/startServer.mjs`. |
+| `NODE_ENV` | | `production` turns on the password, when enabled, and permissive CORS headers. The `mongo-solid` command sets it to `production` unless it is already set; `yarn preview` and the Docker image set it themselves. |
+| `PORT` | `3000` | Port of the server started by the `mongo-solid` command, unless `--port` is given. The development server always uses 3000. |
+| `ENTRY_NODE` | | `true` compresses the responses of the server started by the `mongo-solid` command. |
 
 ## Several connections
 
 The server can hold several connections at once: `mongodb` in [config.default.ts](../config.default.ts) may be a list of connections instead of a single one, each with an optional `connectionName`. Databases are then listed as `<connectionName>_<database>`.
 
-No environment variable declares such a list, so this requires editing `config.default.ts`.
+No environment variable declares such a list, so this requires editing `config.default.ts` and running a build of the sources: the npm package cannot be configured this way.
 
 ## Accepted but ignored
 

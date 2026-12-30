@@ -52,12 +52,11 @@ COPY .yarn/releases ./.yarn/releases
 RUN yarn config set nodeLinker node-modules \
 # Install production dependencies
 && yarn workspaces focus --production \
-&& yarn add @hono/node-server \
 # Clean up unnecessary files
 && yarn cache clean --all \
-&& rm -rf .yarn .yarnrc.yml package.json yarn.lock
+&& rm -rf .yarn .yarnrc.yml yarn.lock
 
-COPY scripts/startServer.mjs scripts/startServer.mjs
+COPY bin/mongo-solid.mjs bin/mongo-solid.mjs
 
 # Override some config defaults with values that will work better for docker
 ENV NODE_ENV=production \
@@ -72,4 +71,4 @@ VCAP_APP_HOST=0.0.0.0
 EXPOSE ${PORT}
 
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", "scripts/startServer.mjs"]
+CMD ["node", "bin/mongo-solid.mjs"]
