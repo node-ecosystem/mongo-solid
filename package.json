@@ -1,7 +1,7 @@
 {
   "name": "mongo-solid",
   "version": "0.1.0",
-  "description": "Web-based admin interface for MongoDB, built with SolidJS and Hono",
+  "description": "Web-based admin interface for MongoDB, built with SolidJS",
   "keywords": [
     "admin",
     "administration",
