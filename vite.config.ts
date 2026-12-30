@@ -30,18 +30,22 @@ function mountableBuild(): Plugin {
       return {
         name: `mongo-solid:mountable-build:${environment.name}`,
         enforce: 'pre',
-        transform(code, id) {
-          let patched = code
-            .replaceAll('import.meta.env.BASE_URL', () => baseUrl)
-            // const { BASE_URL } = import.meta.env
-            .replaceAll(/(?<=\{\s*BASE_URL\s*\}\s*=\s*)import\.meta\.env\b/g, () => env)
-          if (isVikeLite(id)) {
-            if (patched !== code) hasRuntimeBaseUrl = true
-            // vike-lite serves the files of the build in production only, and the application the
-            // package is mounted in chooses its own NODE_ENV: a build is always one
-            patched = patched.replaceAll('process.env.NODE_ENV', '"production"')
+        transform: {
+          // Asked for the few modules that read one of the two, instead of every module of the build
+          filter: { code: /BASE_URL|process\.env\.NODE_ENV/ },
+          handler(code, id) {
+            let patched = code
+              .replaceAll('import.meta.env.BASE_URL', () => baseUrl)
+              // const { BASE_URL } = import.meta.env
+              .replaceAll(/(?<=\{\s*BASE_URL\s*\}\s*=\s*)import\.meta\.env\b/g, () => env)
+            if (isVikeLite(id)) {
+              if (patched !== code) hasRuntimeBaseUrl = true
+              // vike-lite serves the files of the build in production only, and the application the
+              // package is mounted in chooses its own NODE_ENV: a build is always one
+              patched = patched.replaceAll('process.env.NODE_ENV', '"production"')
+            }
+            if (patched !== code) return { code: patched, map: null }
           }
-          if (patched !== code) return { code: patched, map: null }
         },
         buildEnd(error) {
           // Otherwise the router would silently keep serving from the root
@@ -62,13 +66,13 @@ export default defineConfig(async ({ mode }) => {
     root: 'src',
     cacheDir: '../.vite',
     plugins: [
-      mountableBuild(),
       tailwindcss(),
       vikeLite({
         serverEntry: 'server/index.ts'
       }),
       vikeLiteSolid(),
       ...(process.env.NODE_ENV === 'production' ? [
+        mountableBuild(),
         (await import('vite-plugin-pwa')).VitePWA({
           registerType: 'autoUpdate', // Automatically updates the service worker
           devOptions: {
