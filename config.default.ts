@@ -164,6 +164,10 @@ export const ConfigDefault = {
     // documentsPerPage: how many documents you want to see at once in collection view
     documentsPerPage: 10,
 
+    // gridFSEnabled: if gridFSEnabled is set to 'true', you will be able to manage uploaded files
+    // ( ak. grids, gridFS )
+    gridFSEnabled: getBoolean(process.env.ME_CONFIG_SITE_GRIDFS_ENABLED),
+
     // editorTheme: Name of the theme you want to use for displaying documents
     // See https://codemirror.net/5/demo/theme.html for all examples
     editorTheme: process.env.ME_CONFIG_OPTIONS_EDITORTHEME || 'rubyblue',
@@ -196,10 +200,6 @@ export const ConfigDefault = {
     // collapsibleJSONDefaultUnfold: if collapsibleJSON is set to `true`, this defines default level
     // to which JSONs are displayed unfolded; use number or "all" to unfold all levels
     collapsibleJSONDefaultUnfold: 1,
-
-    // gridFSEnabled: if gridFSEnabled is set to 'true', you will be able to manage uploaded files
-    // ( ak. grids, gridFS )
-    gridFSEnabled: getBoolean(process.env.ME_CONFIG_SITE_GRIDFS_ENABLED),
 
     // logger: this object will be used to initialize router logger (morgan)
     logger: {},

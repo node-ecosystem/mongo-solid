@@ -4,6 +4,7 @@
 - [Editing documents](#editing-documents)
 - [Indexes](#indexes)
 - [Exporting and importing](#exporting-and-importing)
+- [GridFS](#gridfs)
 - [Limitations](#limitations)
 
 ## Finding documents
@@ -154,6 +155,18 @@ BSON types are written as [Extended JSON](https://www.mongodb.com/docs/manual/re
 - **Texts that read as something else, in CSV only.** A text such as `42`, `true`, `null` or `{"a": 1}` comes back as that number, boolean, null or object.
 
 Dates, ObjectIds, UUIDs, binary data, Decimal128 and the other types above come back unchanged.
+
+## GridFS
+
+[GridFS](https://www.mongodb.com/docs/manual/core/gridfs/) stores files in a bucket made of two collections, `<bucket>.files` and `<bucket>.chunks`. Set [`ME_CONFIG_SITE_GRIDFS_ENABLED=true`](CONFIGURATION.md#gridfs) to manage the files: the page of a database then lists its buckets.
+
+The page of a bucket lists its files by name, ten at a time, with their size, upload date, content type and metadata.
+
+- **Upload** adds one file, and keeps its content type in `metadata.contentType`. A file of the same name is not replaced: both are kept. The server holds the file in memory while receiving it, so it needs that much to spare.
+- Click a filename to download it. It is always saved, never opened in the application.
+- The delete button removes the file and its chunks.
+
+Buckets cannot be created, renamed or deleted here. To start one, create the collections `<bucket>.files` and `<bucket>.chunks`.
 
 ## Limitations
 

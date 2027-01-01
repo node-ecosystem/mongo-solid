@@ -37,13 +37,19 @@ Booleans are `true` or `false`, in any case. Any other value counts as `false`.
 
 TLS can also be set in the connection string itself.
 
+## GridFS
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_SITE_GRIDFS_ENABLED` | `false` | List the [GridFS buckets](USAGE.md#gridfs) on the page of their database, to list, upload, download and delete their files. |
+
 ## Restrictions
 
 | Name | Default | Description |
 | - | - | - |
-| `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change: creating, updating, importing, renaming, indexing, compacting and deleting. The server answers 403 and the interface hides the controls. |
-| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions of documents, indexes, collections and databases. The server answers 403 and the interface hides the controls. |
-| `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. The export API itself stays available. |
+| `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change: creating, updating, importing, uploading, renaming, indexing, compacting and deleting. The server answers 403 and the interface hides the controls. |
+| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions of documents, indexes, collections, databases and GridFS files. The server answers 403 and the interface hides the controls. |
+| `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. The export API itself stays available, and GridFS files can still be downloaded. |
 
 ## Authentication
 
@@ -136,6 +142,7 @@ The default export of the package sets the application up to be mounted in anoth
 | `options.readOnly` | `ME_CONFIG_OPTIONS_READONLY` | Refuse every change. |
 | `options.noDelete` | `ME_CONFIG_OPTIONS_NO_DELETE` | Refuse deletions. |
 | `options.noExport` | `ME_CONFIG_OPTIONS_NO_EXPORT` | Hide the export buttons. |
+| `options.gridFSEnabled` | `ME_CONFIG_SITE_GRIDFS_ENABLED` | Manage the files of [GridFS buckets](USAGE.md#gridfs). |
 | `options.auth.enabled` | `ME_CONFIG_AUTH_COOKIE_ENABLED` | Ask for a password. |
 | `options.auth.authCookiePassword` | `ME_CONFIG_AUTH_COOKIE_PASSWORD` | The password. |
 | `options.auth.authCookieKey` | `ME_CONFIG_AUTH_COOKIE_KEY` | Name of the cookie that keeps the login. |
@@ -158,7 +165,7 @@ Before mounting it:
 - **It is set up once per process.** The server is a module with a single configuration, so a second call is refused.
 - **It does not change `NODE_ENV`.** The password is asked, and the CORS headers are sent, only when the application it is mounted in runs with `NODE_ENV=production`.
 - **It asks for no [authentication](#authentication) unless configured to.** Put the one of the application in front of the path, or enable Basic, sign-in form or OpenID Connect authentication.
-- **A body parser may run before it.** What `express.json()` or `express.urlencoded()` has already read is handed over. Uploads are read by the middleware itself: a parser of `multipart/form-data` ahead of it breaks the imports.
+- **A body parser may run before it.** What `express.json()` or `express.urlencoded()` has already read is handed over. Uploads are read by the middleware itself: a parser of `multipart/form-data` ahead of it breaks the imports and the GridFS uploads.
 - **It answers everything below its path**, with its own page for what it does not know. Mounted without a path, with `app.use(middleware)`, it lets through the requests outside of `site.baseUrl`.
 
 ## Several connections
@@ -184,5 +191,5 @@ These variables come from mongo-express. They are still read into the configurat
 
 - `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_REQUEST_SIZE`
 - `ME_CONFIG_SITE_SSL_ENABLED`, `ME_CONFIG_SITE_SSL_CRT_PATH`, `ME_CONFIG_SITE_SSL_KEY_PATH`
-- `ME_CONFIG_SITE_GRIDFS_ENABLED`, `ME_CONFIG_HEALTH_CHECK_PATH`, `VCAP_APP_HOST`
+- `ME_CONFIG_HEALTH_CHECK_PATH`, `VCAP_APP_HOST`
 - `ME_CONFIG_OPTIONS_EDITORTHEME`, `ME_CONFIG_OPTIONS_PERSIST_EDIT_MODE`, `ME_CONFIG_OPTIONS_COLLAPSIBLE_JSON`, `ME_CONFIG_OPTIONS_CONFIRM_DELETE`, `ME_CONFIG_OPTIONS_FULLWIDTH_LAYOUT`

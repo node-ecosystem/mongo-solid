@@ -3,6 +3,7 @@ import { useData, useUrl } from 'vike-lite-solid'
 
 import StatsHint from '@/components/common/StatsHint'
 import StatsTable from '@/components/common/StatsTable'
+import ShowBuckets from './ShowBuckets'
 import ShowCollections from './ShowCollections'
 
 const DatabasePage: Component<DataDB> = () => {
@@ -16,7 +17,9 @@ const DatabasePage: Component<DataDB> = () => {
 
       <ShowCollections query={data.options.noExport ? undefined : Object.fromEntries(new URLSearchParams(url().search)) as QueryParameter} data={data} setData={setData} />
 
-      {/* TODO GridFS Buckets grids.length && settings.gridFSEnabled */}
+      <Show when={data.options.gridFSEnabled}>
+        <ShowBuckets data={data} />
+      </Show>
 
       {/* TODO Create GridFS Bucket */}
 

@@ -51,4 +51,25 @@ type DataDocument = {
   selectedDocument: string
 } & DataCumulative
 
-type DataLayout = DataIndex | DataDB | DataCollection | DataDocument
+type BucketFile = {
+  // The `_id`, in Extended JSON
+  id: string
+  filename: string
+  size: string
+  uploadDate: string
+  contentType?: string
+  metadata?: object
+}
+
+type DataBucket = {
+  title: string
+  bucketName: string
+  collections: import('@/server/db').MongoCollections[string]
+  selectedDatabase: string
+  files: BucketFile[]
+  count: number
+  page: number
+  pages: number
+} & DataCumulative
+
+type DataLayout = DataIndex | DataDB | DataCollection | DataDocument | DataBucket

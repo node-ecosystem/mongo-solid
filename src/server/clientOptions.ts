@@ -9,11 +9,12 @@ not. The configuration itself must never be sent: it holds the password. An opti
 interface needs has to be added here.
 */
 export const getClientOptions = () => {
-  const { readOnly, noDelete, noExport, auth } = config.options
+  const { readOnly, noDelete, noExport, gridFSEnabled, auth } = config.options
   return {
     readOnly,
     noDelete,
     noExport,
+    gridFSEnabled,
     auth: { enabled: auth.enabled },
     // For the link to sign out
     useOidcAuth: isOidcAuth(),

@@ -19,6 +19,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - Export a collection or a search as JSON, NDJSON or CSV, and import those files back
 - Delete all the documents matching a search
 - Preview images, audio and video stored as data URIs; collapse nested values
+- List, upload, download and delete the files of [GridFS buckets](docs/USAGE.md#gridfs), when enabled
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
 - Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
@@ -66,6 +67,7 @@ Everything is configured with environment variables. The ones used most:
 | `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. |
+| `ME_CONFIG_SITE_GRIDFS_ENABLED` | `false` | Manage the files of [GridFS buckets](docs/USAGE.md#gridfs). |
 | `ME_CONFIG_BASICAUTH_ENABLED` | `false` | Ask for a username and a password with HTTP Basic authentication. |
 | `ME_CONFIG_AUTH_STRATEGY` | | `form` asks for them on a [sign-in page](docs/CONFIGURATION.md#sign-in-form) instead. `basic` and `oidc` enable the corresponding authentication. |
 | `ME_CONFIG_BASICAUTH_USERNAME`, `ME_CONFIG_BASICAUTH_PASSWORD` | `admin`, `pass` | The credentials. Set your own. |
@@ -166,7 +168,7 @@ Other ways to run it:
 
 ## Documentation
 
-- [Usage](docs/USAGE.md): searching, document syntax and BSON types, import and export, limitations
+- [Usage](docs/USAGE.md): searching, document syntax and BSON types, import and export, GridFS, limitations
 - [Configuration](docs/CONFIGURATION.md): every environment variable, and the configuration of the middleware
 - [Docker](docker/DOCKER.md): building the image and running it with Compose
 - [Development](docs/DEVELOPMENT.md): project layout, scripts, tests
@@ -175,7 +177,6 @@ Other ways to run it:
 
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-- GridFS
 - Database whitelist and blacklist
 - Health check endpoint
 - HTTPS termination by the application

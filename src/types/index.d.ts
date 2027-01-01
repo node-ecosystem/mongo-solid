@@ -162,7 +162,6 @@ type Mongo = {
   connections: Connections
   databases: string[]
   collections: Collections
-  // gridFSBuckets?  TODO
   mainClient: ClientInfo | null
   adminDb: ClientInfo['adminDb'] | null
   addConnection: (info: ClientInfo, db: Db, dbName: string) => Connection

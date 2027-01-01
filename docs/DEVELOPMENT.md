@@ -49,10 +49,10 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `src/server/formAuth.ts` | The sign-in form. |
 | `src/server/oidc.ts` | OpenID Connect authentication. |
 | `src/server/session.ts` | What the sign-in form and OpenID Connect share. |
-| `src/server/apiRoutes.ts` | `POST /api/<function>` and the login. |
+| `src/server/apiRoutes.ts` | `POST /api/<function>`, the login and the download of a GridFS file. |
 | `src/server/api/` | The API functions, one per file. |
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |
-| `src/server/utils/` | The export of a collection in each format. |
+| `src/server/utils/` | The export of a collection in each format, and what the GridFS functions share. |
 | `src/utils/` | Queries, validations and conversions, shared by the server and the components. |
 | `lib/middleware.mjs` | The entry of the npm package: sets the built server up with a configuration and a base URL, adds the static files, and returns it as a middleware. Its types are in `lib/middleware.d.mts`. |
 | `bin/mongo-solid.mjs` | The `mongo-solid` command of the npm package, which is the production server: its options, then the middleware on a port. |
@@ -62,7 +62,7 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 
 ## The API
 
-The interface calls the server with `apiCall('/api/<function>', body)`. Each function is a file in `src/server/api/` whose default export takes the body and returns either an object, sent as JSON, or a `Response`, for a download.
+The interface calls the server with `apiCall('/api/<function>', body)`. Each function is a file in `src/server/api/` whose default export takes the body and returns either an object, sent as JSON, or a `Response`, for a download. The one download which is not a function is `GET /api/gridfsDownload`: a link, so that the browser saves a large file as it arrives instead of holding it in memory.
 
 To add a function, create its file and list it in `src/server/api/index.ts`. The types of `apiCall` follow from that list. A function should:
 

@@ -13,6 +13,8 @@ import databaseDelete from './databaseDelete'
 import documentCreate from './documentCreate'
 import documentDelete from './documentDelete'
 import documentUpdate from './documentUpdate'
+import gridfsDelete from './gridfsDelete'
+import gridfsUpload from './gridfsUpload'
 import pageDocument from './pageDocument'
 
 export default {
@@ -31,6 +33,8 @@ export default {
   documentCreate,
   documentDelete,
   documentUpdate,
+  gridfsDelete,
+  gridfsUpload,
   pageDocument
 }
 
