@@ -27,6 +27,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
 - Logs in to MongoDB with a password or with an [OAuth access token](docs/CONFIGURATION.md#oauth)
 - Runs on its own, under a base URL, or mounted in an Express, Connect or Hono application
+- Serves [HTTPS](docs/CONFIGURATION.md#https) with your own certificate
 - Works on small screens
 
 ## Requirements
@@ -80,6 +81,7 @@ Everything is configured with environment variables. The ones used most:
 | `ME_CONFIG_AUTH_COOKIE_ENABLED` | `false` | Ask for a password. Production only. |
 | `ME_CONFIG_AUTH_COOKIE_PASSWORD` | `mongo-solid-password` | The password. Set your own. |
 | `PORT` | `3000` | Port of the production server. |
+| `ME_CONFIG_SITE_SSL_ENABLED` | `false` | Serve [HTTPS](docs/CONFIGURATION.md#https), with `ME_CONFIG_SITE_SSL_CRT_PATH` and `ME_CONFIG_SITE_SSL_KEY_PATH`. |
 
 The full list, including TLS, is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
@@ -167,6 +169,7 @@ Other ways to run it:
 - **The password of `ME_CONFIG_AUTH_COOKIE_*` is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it, and neither does the middleware in an application that does not run in production. Basic, sign-in form and OpenID Connect authentication apply whatever `NODE_ENV` is.
 - **That password is a convenience, not a security boundary.** It is a single shared secret kept in a cookie, and its default value is public. Use OpenID Connect, a VPN or a reverse proxy that authenticates users if Mongo Solid must be reachable from outside.
 - **Its login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
+- **Plain HTTP is the default.** Enable [HTTPS](docs/CONFIGURATION.md#https), or put a reverse proxy that terminates TLS in front, before sending passwords over a network.
 - **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.
 - **Read-only and no-delete are enforced by the server**, not only hidden in the interface. No-export only hides the buttons.
 - **The whitelist and the blacklist are not access control.** Mongo Solid refuses requests for a hidden database, but its connection can still read it. Restrict the rights of the MongoDB user to keep data private.
@@ -183,7 +186,6 @@ Other ways to run it:
 
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-- HTTPS termination by the application
 - Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)
 - Choosing the number of documents per page (it is 10)
 

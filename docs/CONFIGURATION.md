@@ -173,6 +173,37 @@ The login cookie is `Secure`, so the password only works over HTTPS or on `local
 | `ENTRY_NODE` | | `true` compresses the responses of the server started by the `mongo-solid` command. |
 | `ME_CONFIG_SITE_BASEURL` | `/` | Path the application is served under, for example `/mongo-solid`, when a reverse proxy forwards that path to it. Every page, API call and file is then below it, and the login cookie is kept to it. The slashes at its ends are optional. The development server always serves from the root. |
 
+### HTTPS
+
+The server of the `mongo-solid` command, which is also the one of the Docker image and of `yarn preview`, can serve HTTPS itself.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_SITE_SSL_ENABLED` | `false` | Serve HTTPS instead of HTTP, on the same port. |
+| `ME_CONFIG_SITE_SSL_CRT_PATH` | | Path of the certificate (`.pem`), followed by its intermediate certificates, if any. |
+| `ME_CONFIG_SITE_SSL_KEY_PATH` | | Path of its private key (`.pem`), not protected by a passphrase. |
+
+```sh
+ME_CONFIG_SITE_SSL_ENABLED=true \
+ME_CONFIG_SITE_SSL_CRT_PATH=/etc/mongo-solid/cert.pem \
+ME_CONFIG_SITE_SSL_KEY_PATH=/etc/mongo-solid/key.pem \
+mongo-solid --url mongodb://localhost:27017/mydb
+```
+
+- The command refuses to start when a file is missing, unreadable or invalid: it never falls back to HTTP.
+- Relative paths start from the directory the command is run in.
+- The files are read at startup: restart after renewing the certificate.
+- Plain HTTP requests are not answered, nor redirected. [Health checks](#health-check) have to use HTTPS too.
+- The port stays `3000` by default: set `PORT=443` for the standard one, which may need privileges.
+- The [middleware](#middleware) and `yarn dev` ignore these variables: HTTPS is the matter of the server that listens.
+
+For a test on your machine, a self-signed certificate will do, which browsers warn about:
+
+```sh
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=localhost \
+  -addext subjectAltName=DNS:localhost -keyout key.pem -out cert.pem
+```
+
 ## Health check
 
 For the probes of containers, orchestrators and load balancers.
@@ -255,6 +286,5 @@ No environment variable declares a list, so the `mongo-solid` command only gets 
 These variables come from mongo-express. They are still read into the configuration, but nothing uses them: the features behind them are [not ported yet](../README.md#not-ported-yet).
 
 - `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_REQUEST_SIZE`
-- `ME_CONFIG_SITE_SSL_ENABLED`, `ME_CONFIG_SITE_SSL_CRT_PATH`, `ME_CONFIG_SITE_SSL_KEY_PATH`
 - `VCAP_APP_HOST`
 - `ME_CONFIG_OPTIONS_EDITORTHEME`, `ME_CONFIG_OPTIONS_PERSIST_EDIT_MODE`, `ME_CONFIG_OPTIONS_COLLAPSIBLE_JSON`, `ME_CONFIG_OPTIONS_CONFIRM_DELETE`, `ME_CONFIG_OPTIONS_FULLWIDTH_LAYOUT`

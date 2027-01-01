@@ -123,10 +123,7 @@ export const ConfigDefault = {
     port: process.env.PORT || 8081,
     requestSizeLimit: process.env.ME_CONFIG_REQUEST_SIZE || '50mb',
     // Signs the sessions of the sign-in form
-    sessionSecret: getFileEnv('ME_CONFIG_SITE_SESSIONSECRET'),
-    sslCert: process.env.ME_CONFIG_SITE_SSL_CRT_PATH || '',
-    sslEnabled: getBoolean(process.env.ME_CONFIG_SITE_SSL_ENABLED),
-    sslKey: process.env.ME_CONFIG_SITE_SSL_KEY_PATH || ''
+    sessionSecret: getFileEnv('ME_CONFIG_SITE_SESSIONSECRET')
   },
 
   healthCheck: {

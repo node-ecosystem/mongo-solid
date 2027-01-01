@@ -32,6 +32,20 @@ Every other variable is described in [CONFIGURATION.md](../docs/CONFIGURATION.md
 
 Admin access is on by default, so the user of the connection string must be allowed to list the databases. Otherwise set `ME_CONFIG_MONGODB_ENABLE_ADMIN=false` and name a database in the connection string.
 
+## HTTPS
+
+Mount the certificate and its key, then enable [HTTPS](../docs/CONFIGURATION.md#https):
+
+```sh
+docker run --rm -p 3000:3000 \
+  -v /path/to/certs:/certs:ro \
+  -e ME_CONFIG_SITE_SSL_ENABLED=true \
+  -e ME_CONFIG_SITE_SSL_CRT_PATH=/certs/cert.pem \
+  -e ME_CONFIG_SITE_SSL_KEY_PATH=/certs/key.pem \
+  -e ME_CONFIG_MONGODB_URL=mongodb://<host>:27017 \
+  mongo-solid
+```
+
 ## Docker Compose
 
 Both files use the image built above.
