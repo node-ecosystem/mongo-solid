@@ -24,7 +24,11 @@ export interface Config {
   site?: {
     /** The path the application is mounted at: `/mongo-solid`. At the root by default. */
     baseUrl?: string
+    /** Signs the sessions of the sign-in form. A random one by default. */
+    sessionSecret?: string
   }
+  /** `form` asks for the username and password of `basicAuth` on a sign-in page. */
+  authStrategy?: 'basic' | 'form' | 'oidc'
   /** Ask for the username and password of `basicAuth`, whatever `NODE_ENV` is. */
   useBasicAuth?: boolean
   basicAuth?: {

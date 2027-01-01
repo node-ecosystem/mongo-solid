@@ -44,8 +44,11 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `src/pages/` | The routes, by file name. `+data.ts` loads the data of a page on the server, `+Page.tsx` renders it. |
 | `src/components/` | The SolidJS components, one folder per page, and `common/` for the shared ones. |
 | `src/server/index.ts` | The Hono application: the authentication, the API, then the pages. |
-| `src/server/auth.ts` | Basic authentication. |
+| `src/server/auth.ts` | The authentication of the requests, and Basic authentication. |
+| `src/server/authStrategy.ts` | Which authentications are enabled. |
+| `src/server/formAuth.ts` | The sign-in form. |
 | `src/server/oidc.ts` | OpenID Connect authentication. |
+| `src/server/session.ts` | What the sign-in form and OpenID Connect share. |
 | `src/server/apiRoutes.ts` | `POST /api/<function>` and the login. |
 | `src/server/api/` | The API functions, one per file. |
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |

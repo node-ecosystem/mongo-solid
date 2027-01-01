@@ -132,7 +132,7 @@ const MenuList: Component<{
         </span>
       </Show>
 
-      <Show when={props.data.options.useOidcAuth}>
+      <Show when={props.data.options.useOidcAuth || props.data.options.useSignInForm}>
         {/* Answered by the server: `external` keeps the router from taking it for a page */}
         <a class={`${ITEM_CLASS}${props.vertical ? '' : ' ml-auto'}`} href={withBase('/logout')} rel="external">Sign out</a>
       </Show>

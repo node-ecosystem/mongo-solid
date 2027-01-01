@@ -46,7 +46,7 @@ describe('data of every page', () => {
   it('sends only the options the interface uses', async () => {
     const { options } = await getData()
 
-    assert.deepEqual(Object.keys(options).toSorted((a, b) => a.localeCompare(b)), ['auth', 'noDelete', 'noExport', 'readOnly', 'useOidcAuth'])
+    assert.deepEqual(Object.keys(options).toSorted((a, b) => a.localeCompare(b)), ['auth', 'noDelete', 'noExport', 'readOnly', 'useOidcAuth', 'useSignInForm'])
     assert.deepEqual(options.auth, { enabled: true })
   })
 })

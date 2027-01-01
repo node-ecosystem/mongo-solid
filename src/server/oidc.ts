@@ -11,16 +11,16 @@ import { html } from 'hono/html'
 import { sign, verify } from 'hono/jwt'
 import type * as OpenIdClient from 'openid-client'
 
+import { isOidcAuth } from './authStrategy'
 import config from './config'
+import { askToSignIn, getCookiePath, SESSION_SECONDS } from './session'
 
 const SESSION_COOKIE = 'mongo-solid-session'
 // What the callback needs to check the answer of the provider
 const SIGN_IN_COOKIE = 'mongo-solid-sign-in'
-const SESSION_SECONDS = 24 * 60 * 60
 const SIGN_IN_SECONDS = 10 * 60
 // Browsers drop a cookie of more than 4096 characters, attributes included
 const MAX_TOKEN_LENGTH = 3800
-const PAGE_DATA_SUFFIX = '.pageContext.json'
 
 type SignIn = { state: string, nonce: string, codeVerifier: string, returnTo: string }
 type Session = { sub: string, idToken?: string }
@@ -32,7 +32,7 @@ const loadOpenIdClient = () => import('openid-client')
 
 // Why OpenID Connect cannot work as configured, if it is enabled
 export async function getOidcConfigError(load: () => Promise<unknown> = loadOpenIdClient): Promise<string | undefined> {
-  if (!config.useOidcAuth) return
+  if (!isOidcAuth()) return
   const { issuerBaseURL, baseURL, clientID, clientSecret, secret } = config.oidcAuth
   const missing = Object.entries({
     'ME_CONFIG_OIDCAUTH_ISSUER (oidcAuth.issuerBaseURL)': issuerBaseURL,
@@ -80,7 +80,7 @@ async function discoverProvider() {
 const getPublicUrl = () => config.oidcAuth.baseURL!.replace(/\/$/, '')
 
 const getCookieOptions = (baseUrl: string) => ({
-  path: baseUrl.replace(/\/$/, '') || '/',
+  path: getCookiePath(baseUrl),
   httpOnly: true,
   secure: new URL(config.oidcAuth.baseURL!).protocol === 'https:',
   // Lax, not Strict: the callback is a navigation coming from the site of the provider
@@ -186,31 +186,19 @@ async function signOut(c: Context, baseUrl: string) {
 // Lets through the visitors signed in with the provider, and sends the others to it
 export function requireOidcAuth(baseUrl: string): MiddlewareHandler {
   return async (c, next) => {
-    if (!config.useOidcAuth) return next()
+    if (!isOidcAuth()) return next()
     // Never let a request through because the authentication cannot work
     const configError = await getOidcConfigError()
     if (configError) throw new Error(configError)
 
-    const { pathname, search } = new URL(c.req.url)
-    const isGet = c.req.method === 'GET'
-    if (isGet) {
-      if (pathname === `${baseUrl}login`) return c.redirect(await startSignIn(c, baseUrl, baseUrl))
-      if (pathname === `${baseUrl}callback`) return completeSignIn(c, baseUrl)
-      if (pathname === `${baseUrl}logout`) return signOut(c, baseUrl)
-    }
+    const { pathname } = new URL(c.req.url)
+    // The routes of the sign-in, by the end of their path. A GET is all they answer
+    const route = c.req.method === 'GET' && pathname.startsWith(baseUrl) ? pathname.slice(baseUrl.length) : undefined
+    if (route === 'login') return c.redirect(await startSignIn(c, baseUrl, baseUrl))
+    if (route === 'callback') return completeSignIn(c, baseUrl)
+    if (route === 'logout') return signOut(c, baseUrl)
     if (await readCookie<Session>(c, SESSION_COOKIE, 'session')) return next()
 
-    // The data of a page, asked by the router when the visitor changes page: it follows a
-    // redirect only when told this way
-    if (isGet && pathname.endsWith(PAGE_DATA_SUFFIX)) {
-      const page = pathname.slice(0, -PAGE_DATA_SUFFIX.length)
-      const returnTo = (page === `${baseUrl}index` ? baseUrl : page) + search
-      return c.json({ _redirect: await startSignIn(c, baseUrl, returnTo) })
-    }
-    // Only a navigation starts a sign-in: another request would overwrite the one in progress
-    const isNavigation = isGet && c.req.header('accept')?.includes('text/html')
-    return isNavigation
-      ? c.redirect(await startSignIn(c, baseUrl, pathname + search))
-      : c.json({ error: 'Not authenticated: reload the page to sign in.' }, 401)
+    return askToSignIn(c, baseUrl, (returnTo) => startSignIn(c, baseUrl, returnTo))
   }
 }

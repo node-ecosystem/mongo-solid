@@ -103,7 +103,8 @@ export const ConfigDefault = {
     host: process.env.VCAP_APP_HOST || 'localhost',
     port: process.env.PORT || 8081,
     requestSizeLimit: process.env.ME_CONFIG_REQUEST_SIZE || '50mb',
-    sessionSecret: process.env.ME_CONFIG_SITE_SESSIONSECRET,
+    // Signs the sessions of the sign-in form
+    sessionSecret: getFileEnv('ME_CONFIG_SITE_SESSIONSECRET'),
     sslCert: process.env.ME_CONFIG_SITE_SSL_CRT_PATH || '',
     sslEnabled: getBoolean(process.env.ME_CONFIG_SITE_SSL_ENABLED),
     sslKey: process.env.ME_CONFIG_SITE_SSL_KEY_PATH || ''
@@ -113,6 +114,10 @@ export const ConfigDefault = {
     // path: the Path that mongo express healthcheck will be serve - Remember to add the forward slash at the start!
     path: process.env.ME_CONFIG_HEALTH_CHECK_PATH || '/status'
   },
+
+  // How visitors authenticate: 'basic' (prompt of the browser), 'form' (sign-in page, with the
+  // credentials of basicAuth) or 'oidc'. Left unset it follows useBasicAuth and useOidcAuth
+  authStrategy: getFileEnv('ME_CONFIG_AUTH_STRATEGY')?.trim().toLowerCase(),
 
   // set useBasicAuth to true if you want to authenticate mongo-express logins
   // this will be false unless ME_CONFIG_BASICAUTH_ENABLED is set to the true

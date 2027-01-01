@@ -47,9 +47,13 @@ TLS can also be set in the connection string itself.
 
 ## Authentication
 
-Three independent ways to keep visitors out. Each one that is enabled has to be passed. The static files of the interface, which hold no data, stay public.
+Ways to keep visitors out. Each one that is enabled has to be passed. The static files of the interface, which hold no data, stay public.
 
-Basic and OpenID Connect authentication cover every page and API call, whatever `NODE_ENV` is, and refuse forms posted by other sites. The [password](#password) only applies in production.
+Basic, sign-in form and OpenID Connect authentication cover every page and API call, whatever `NODE_ENV` is, and refuse forms posted by other sites. The [password](#password) only applies in production.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_AUTH_STRATEGY` | | `basic`, `form` or `oidc`, to enable [Basic authentication](#basic-authentication), the [sign-in form](#sign-in-form) or [OpenID Connect](#openid-connect). `form` takes the place of Basic authentication, and cannot be combined with OpenID Connect. Left unset, the `..._ENABLED` variables decide. **Nothing is let in with any other value.** |
 
 Each variable of this section also has a `_FILE` form, for example `ME_CONFIG_BASICAUTH_PASSWORD_FILE`: the path of a file whose first line is the value. It takes precedence and suits Docker secrets.
 
@@ -62,6 +66,19 @@ The browser asks for a username and a password, and sends them with every reques
 | `ME_CONFIG_BASICAUTH_ENABLED` | `false` | Ask for the username and the password. `ME_CONFIG_BASICAUTH`, their former name in mongo-express, works too. |
 | `ME_CONFIG_BASICAUTH_USERNAME` | `admin` | The username. |
 | `ME_CONFIG_BASICAUTH_PASSWORD` | `pass` | The password. The default is public: set your own. |
+
+### Sign-in form
+
+With `ME_CONFIG_AUTH_STRATEGY=form`, a page asks for the username and the password, which password managers can save and fill. They are the ones of [Basic authentication](#basic-authentication), `ME_CONFIG_BASICAUTH_USERNAME` and `ME_CONFIG_BASICAUTH_PASSWORD`: set your own.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_SITE_SESSIONSECRET` | random | A random string of your own, which signs the session cookie. Without it, a restart signs everyone out, and several instances do not accept the sign-ins of each other: set it on a serverless host such as Vercel. |
+
+- The page is at `login`, below the [base URL](#server). **Sign out**, in the navigation bar, goes to `logout`.
+- A sign-in lasts 24 hours. The session is kept in the cookie, not on the server: signing out removes it from the browser, and changing the username, the password or the secret signs everyone out.
+- After 10 failed attempts, an address is refused for 15 minutes. Behind a reverse proxy, every visitor has the address of the proxy and shares that limit, as they do when the middleware is given requests through its `fetch` handler. Each instance counts on its own.
+- Serve it over HTTPS: the password is sent as typed.
 
 ### OpenID Connect
 
@@ -122,6 +139,8 @@ The default export of the package sets the application up to be mounted in anoth
 | `options.auth.enabled` | `ME_CONFIG_AUTH_COOKIE_ENABLED` | Ask for a password. |
 | `options.auth.authCookiePassword` | `ME_CONFIG_AUTH_COOKIE_PASSWORD` | The password. |
 | `options.auth.authCookieKey` | `ME_CONFIG_AUTH_COOKIE_KEY` | Name of the cookie that keeps the login. |
+| `authStrategy` | `ME_CONFIG_AUTH_STRATEGY` | `basic`, `form` for the [sign-in form](#sign-in-form), or `oidc`. |
+| `site.sessionSecret` | `ME_CONFIG_SITE_SESSIONSECRET` | Signs the sessions of the sign-in form. |
 | `useBasicAuth` | `ME_CONFIG_BASICAUTH_ENABLED` | [Basic authentication](#basic-authentication). |
 | `basicAuth.username`, `basicAuth.password` | `ME_CONFIG_BASICAUTH_USERNAME`, `ME_CONFIG_BASICAUTH_PASSWORD` | Its credentials. |
 | `useOidcAuth` | `ME_CONFIG_OIDCAUTH_ENABLED` | [OpenID Connect](#openid-connect) authentication. |
@@ -138,8 +157,8 @@ Before mounting it:
 
 - **It is set up once per process.** The server is a module with a single configuration, so a second call is refused.
 - **It does not change `NODE_ENV`.** The password is asked, and the CORS headers are sent, only when the application it is mounted in runs with `NODE_ENV=production`.
-- **It asks for no [authentication](#authentication) unless configured to.** Put the one of the application in front of the path, or enable Basic or OpenID Connect authentication.
-- **A body parser may run before it.** What `express.json()` has already read is handed over. Uploads are read by the middleware itself: a parser of `multipart/form-data` ahead of it breaks the imports.
+- **It asks for no [authentication](#authentication) unless configured to.** Put the one of the application in front of the path, or enable Basic, sign-in form or OpenID Connect authentication.
+- **A body parser may run before it.** What `express.json()` or `express.urlencoded()` has already read is handed over. Uploads are read by the middleware itself: a parser of `multipart/form-data` ahead of it breaks the imports.
 - **It answers everything below its path**, with its own page for what it does not know. Mounted without a path, with `app.use(middleware)`, it lets through the requests outside of `site.baseUrl`.
 
 ## Several connections
@@ -163,7 +182,7 @@ No environment variable declares a list, so the `mongo-solid` command only gets 
 
 These variables come from mongo-express. They are still read into the configuration, but nothing uses them: the features behind them are [not ported yet](../README.md#not-ported-yet).
 
-- `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_SITE_SESSIONSECRET`, `ME_CONFIG_REQUEST_SIZE`
+- `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_REQUEST_SIZE`
 - `ME_CONFIG_SITE_SSL_ENABLED`, `ME_CONFIG_SITE_SSL_CRT_PATH`, `ME_CONFIG_SITE_SSL_KEY_PATH`
 - `ME_CONFIG_SITE_GRIDFS_ENABLED`, `ME_CONFIG_HEALTH_CHECK_PATH`, `VCAP_APP_HOST`
 - `ME_CONFIG_OPTIONS_EDITORTHEME`, `ME_CONFIG_OPTIONS_PERSIST_EDIT_MODE`, `ME_CONFIG_OPTIONS_COLLAPSIBLE_JSON`, `ME_CONFIG_OPTIONS_CONFIRM_DELETE`, `ME_CONFIG_OPTIONS_FULLWIDTH_LAYOUT`

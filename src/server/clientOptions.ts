@@ -1,3 +1,4 @@
+import { isFormAuth, isOidcAuth } from '@/server/authStrategy'
 import config from '@/server/config'
 
 /**
@@ -15,7 +16,8 @@ export const getClientOptions = () => {
     noExport,
     auth: { enabled: auth.enabled },
     // For the link to sign out
-    useOidcAuth: config.useOidcAuth
+    useOidcAuth: isOidcAuth(),
+    useSignInForm: isFormAuth()
   }
 }
 

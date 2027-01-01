@@ -21,7 +21,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - Preview images, audio and video stored as data URIs; collapse nested values
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
-- Optional [Basic or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
+- Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
 - Runs on its own, under a base URL, or mounted in an Express, Connect or Hono application
 - Works on small screens
 
@@ -67,6 +67,7 @@ Everything is configured with environment variables. The ones used most:
 | `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. |
 | `ME_CONFIG_BASICAUTH_ENABLED` | `false` | Ask for a username and a password with HTTP Basic authentication. |
+| `ME_CONFIG_AUTH_STRATEGY` | | `form` asks for them on a [sign-in page](docs/CONFIGURATION.md#sign-in-form) instead. `basic` and `oidc` enable the corresponding authentication. |
 | `ME_CONFIG_BASICAUTH_USERNAME`, `ME_CONFIG_BASICAUTH_PASSWORD` | `admin`, `pass` | The credentials. Set your own. |
 | `ME_CONFIG_OIDCAUTH_ENABLED` | `false` | Sign in with an [OpenID Connect](docs/CONFIGURATION.md#openid-connect) provider. |
 | `ME_CONFIG_AUTH_COOKIE_ENABLED` | `false` | Ask for a password. Production only. |
@@ -152,11 +153,11 @@ Other ways to run it:
 ## Security
 
 - **Without authentication, access is open.** Anyone who can reach the server has the rights of the connection string.
-- **Mounted in an application, it is as reachable as that application.** Put the authentication of the application in front of the path it is mounted at, or enable Basic or OpenID Connect authentication.
+- **Mounted in an application, it is as reachable as that application.** Put the authentication of the application in front of the path it is mounted at, or enable Basic, sign-in form or OpenID Connect authentication.
 - **The server listens on every network interface**, not only on `localhost`. Other machines of the network can reach it unless a firewall stops them.
 - **OpenID Connect lets in every account the provider accepts.** There is no list of users or roles in Mongo Solid: restrict who may use the client at the provider.
-- **Basic authentication sends the password with every request**, and its default, `admin` and `pass`, is public. Set your own and serve it over HTTPS.
-- **The password of `ME_CONFIG_AUTH_COOKIE_*` is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it, and neither does the middleware in an application that does not run in production. Basic and OpenID Connect authentication apply whatever `NODE_ENV` is.
+- **The default username and password, `admin` and `pass`, are public.** Basic authentication and the sign-in form both use them: set your own, and serve the application over HTTPS as the password travels with the requests.
+- **The password of `ME_CONFIG_AUTH_COOKIE_*` is only asked in production**, that is with `NODE_ENV=production`. The `mongo-solid` command runs in production unless `NODE_ENV` is set to something else; `yarn dev` never asks for it, and neither does the middleware in an application that does not run in production. Basic, sign-in form and OpenID Connect authentication apply whatever `NODE_ENV` is.
 - **That password is a convenience, not a security boundary.** It is a single shared secret kept in a cookie, and its default value is public. Use OpenID Connect, a VPN or a reverse proxy that authenticates users if Mongo Solid must be reachable from outside.
 - **Its login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
 - **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.
@@ -174,7 +175,6 @@ Other ways to run it:
 
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-- The sign-in form of `ME_CONFIG_AUTH_STRATEGY=form`. The variable is not read and protects nothing by itself: set `ME_CONFIG_BASICAUTH_ENABLED=true` instead
 - GridFS
 - Database whitelist and blacklist
 - Health check endpoint

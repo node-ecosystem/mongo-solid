@@ -28,7 +28,10 @@ const app = new Hono()
 
 const request = (path: string, init?: RequestInit) => app.request(`https://admin.example.com${path}`, init)
 
-const enable = (strategy?: 'basic' | 'oidc') => configure({ useBasicAuth: strategy === 'basic', useOidcAuth: strategy === 'oidc' })
+const enable = (strategy?: 'basic' | 'oidc') => {
+  config.authStrategy = undefined
+  configure({ useBasicAuth: strategy === 'basic', useOidcAuth: strategy === 'oidc' })
+}
 
 const getCookies = (response: Response) => response.headers.getSetCookie().map((cookie) => cookie.split('; ', 1)[0])
 
@@ -79,6 +82,121 @@ describe('basic authentication', () => {
 
     assert.equal((await post('https://evil.example.com')).status, 403)
     assert.equal((await post('https://admin.example.com')).status, 200)
+  })
+})
+
+describe('sign-in form', () => {
+  // As with ME_CONFIG_BASICAUTH_ENABLED also set: the form takes the place of the prompt
+  const enableForm = () => {
+    enable('basic')
+    config.authStrategy = 'form'
+  }
+
+  const post = (password: string, { returnTo = '/app/db/shop?page=2', address = '10.0.0.1', origin = 'https://admin.example.com' } = {}) => app.request(
+    `https://admin.example.com/app/login?returnTo=${encodeURIComponent(returnTo)}`,
+    { method: 'POST', headers: { origin }, body: new URLSearchParams({ username: 'admin', password }) },
+    { incoming: { socket: { remoteAddress: address } } }
+  )
+
+  it('sends a visitor to a form password managers can fill, not to the prompt of the browser', async () => {
+    enableForm()
+
+    const response = await navigate('/app/db/shop?page=2')
+    const form = await navigate(response.headers.get('location')!)
+    const page = await form.text()
+
+    assert.equal(response.status, 302)
+    assert.equal(response.headers.get('location'), '/app/login?returnTo=%2Fapp%2Fdb%2Fshop%3Fpage%3D2')
+    assert.equal(form.status, 200)
+    for (const part of ['action="/app/login?returnTo=%2Fapp%2Fdb%2Fshop%3Fpage%3D2"', 'autocomplete="username"', 'autocomplete="current-password"']) {
+      assert.ok(page.includes(part), part)
+    }
+    assert.equal((await request('/app/api/documentCreate', { method: 'POST', headers: { 'content-type': 'application/json' } })).status, 401)
+    assert.deepEqual(await (await request('/app/index.pageContext.json')).json(), { _redirect: '/app/login?returnTo=%2Fapp%2F' })
+  })
+
+  it('opens the application where the visitor was going, until they sign out', async () => {
+    enableForm()
+
+    const response = await post('s3cret')
+    const [session] = getCookies(response)
+    const attributes = new Set(response.headers.get('set-cookie')!.split('; '))
+
+    assert.equal(response.status, 303)
+    assert.equal(response.headers.get('location'), '/app/db/shop?page=2')
+    for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/app']) assert.ok(attributes.has(attribute), attribute)
+    assert.equal((await navigate('/app/db/shop', session)).status, 200)
+
+    const logout = await navigate('/app/logout', session)
+
+    assert.equal(logout.headers.get('location'), '/app/login')
+    assert.match(logout.headers.get('set-cookie')!, /^mongo-solid-form-session=; Max-Age=0/)
+  })
+
+  it('refuses a wrong password, a form of another site, and a forged cookie', async () => {
+    enableForm()
+
+    const wrong = await post('wrong')
+
+    assert.equal(wrong.status, 401)
+    assert.equal(wrong.headers.get('set-cookie'), null)
+    assert.equal((await post('s3cret', { origin: 'https://evil.example.com' })).status, 403)
+    assert.equal((await navigate('/app/', 'mongo-solid-form-session=forged')).status, 302)
+  })
+
+  it('ends the sessions when the password changes', async (t) => {
+    enableForm()
+    const [session] = getCookies(await post('s3cret'))
+    t.after(() => {
+      config.basicAuth.password = 's3cret'
+    })
+    config.basicAuth.password = 'another'
+
+    assert.equal((await navigate('/app/', session)).status, 302)
+  })
+
+  it('does not send a signed-in visitor outside of the application', async () => {
+    enableForm()
+
+    for (const returnTo of ['https://evil.example.com/', '//evil.example.com/', String.raw`/\evil.example.com`, 'http://localhost//evil.example.com', '/elsewhere']) {
+      assert.equal((await post('s3cret', { returnTo })).headers.get('location'), '/app/', returnTo)
+    }
+  })
+
+  it('stops an address after 10 failed attempts, even with the right password', async () => {
+    enableForm()
+    const address = '10.0.0.2'
+    for (let i = 0; i < 10; i++) assert.equal((await post('wrong', { address })).status, 401)
+
+    const response = await post('s3cret', { address })
+
+    assert.equal(response.status, 429)
+    assert.ok(Number(response.headers.get('retry-after')) > 0)
+    assert.equal((await post('s3cret', { address: '10.0.0.3' })).status, 303)
+  })
+})
+
+describe('authentication strategy', () => {
+  it('enables the authentication it names', async () => {
+    enable()
+    config.authStrategy = 'basic'
+    assert.equal((await request('/app/')).status, 401)
+
+    config.authStrategy = 'oidc'
+    assert.match((await navigate('/app/')).headers.get('location')!, /\/authorize\?/)
+  })
+
+  it('lets nobody in with an unknown one, or with the form and OpenID Connect together', async (t) => {
+    t.mock.method(console, 'error', () => {})
+    const app = new Hono().use(...authentication('/')).all('*', (c) => c.text('protected'))
+
+    for (const [strategy, oidc] of [['fomr', undefined], ['form', 'oidc']] as const) {
+      enable(oidc)
+      config.authStrategy = strategy
+
+      assert.ok(await getAuthConfigError(), strategy)
+      assert.equal((await app.request('/')).status, 500, strategy)
+    }
   })
 })
 
