@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 // What the environment sets, for a configuration to be laid over
 process.env.ME_CONFIG_MONGODB_URL = 'mongodb://localhost/fromEnvironment'
 process.env.ME_CONFIG_OPTIONS_NO_DELETE = 'true'
+process.env.ME_CONFIG_OPTIONS_DOCUMENTS_PER_PAGE = '25'
 for (const name of ['ENABLED', 'KEY', 'PASSWORD']) {
   delete process.env[`ME_CONFIG_AUTH_COOKIE_${name}`]
   delete process.env[`ME_CONFIG_AUTH_COOKIE_${name}_FILE`]
@@ -37,6 +38,13 @@ describe('configure', () => {
     configure({ mongodb: connections })
 
     assert.deepEqual(config.mongodb, connections)
+  })
+
+  it('reads documentsPerPage from the environment and allows overriding it', () => {
+    assert.equal(config.options.documentsPerPage, 25)
+
+    configure({ options: { documentsPerPage: 50 } })
+    assert.equal(config.options.documentsPerPage, 50)
   })
 
   it('does not reach the prototype of every object', () => {

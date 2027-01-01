@@ -83,6 +83,12 @@ ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET=...
 
 TLS can also be set in the connection string itself.
 
+## Display
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_OPTIONS_DOCUMENTS_PER_PAGE` | `10` | How many documents or GridFS files to show per page. Must be a positive integer; any other value falls back to `10`. |
+
 ## GridFS
 
 | Name | Default | Description |
@@ -235,6 +241,7 @@ The default export of the package sets the application up to be mounted in anoth
 | `mongodb.oauth.issuer`, `mongodb.oauth.clientID`, `mongodb.oauth.clientSecret` | `ME_CONFIG_MONGODB_OAUTH_ISSUER`, `ME_CONFIG_MONGODB_OAUTH_CLIENTID`, `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET` | Log in to MongoDB with [OAuth](#oauth). |
 | `mongodb.oauth.tokenParams` | `ME_CONFIG_MONGODB_OAUTH_SCOPE`, `ME_CONFIG_MONGODB_OAUTH_AUDIENCE` | Parameters of the token request: `scope`, `audience`, or any other. |
 | `mongodb.oauth.clientAuthMethod` | | `client_secret_basic`, the default, or `client_secret_post`. |
+| `options.documentsPerPage` | `ME_CONFIG_OPTIONS_DOCUMENTS_PER_PAGE` | How many documents or GridFS files to show per page. |
 | `options.readOnly` | `ME_CONFIG_OPTIONS_READONLY` | Refuse every change. |
 | `options.noDelete` | `ME_CONFIG_OPTIONS_NO_DELETE` | Refuse deletions. |
 | `options.noExport` | `ME_CONFIG_OPTIONS_NO_EXPORT` | Hide the export buttons. |

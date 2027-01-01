@@ -81,6 +81,8 @@ export interface Config {
     }
   }
   options?: {
+    /** How many documents or GridFS files to show per page. `10` by default. */
+    documentsPerPage?: number
     /** Refuse every change. */
     readOnly?: boolean
     /** Refuse deletions. */

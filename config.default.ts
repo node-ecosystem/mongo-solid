@@ -45,6 +45,14 @@ function getList(str: string | undefined) {
   return str?.split(',').map((item) => item.trim()).filter(Boolean) ?? []
 }
 
+// A positive integer, or the default when unset or invalid
+function getPositiveInteger(str: string | undefined, defaultValue: number) {
+  const value = str?.trim()
+  if (!value || !/^\d+$/.test(value)) return defaultValue
+  const parsed = Number(value)
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : defaultValue
+}
+
 // Static load at runtime doesn't work with Vite because env var aren't loaded by default;
 export const ConfigDefault = {
   mongodb: {
@@ -178,7 +186,7 @@ export const ConfigDefault = {
     },
 
     // documentsPerPage: how many documents you want to see at once in collection view
-    documentsPerPage: 10,
+    documentsPerPage: getPositiveInteger(process.env.ME_CONFIG_OPTIONS_DOCUMENTS_PER_PAGE, 10),
 
     // gridFSEnabled: if gridFSEnabled is set to 'true', you will be able to manage uploaded files
     // ( ak. grids, gridFS )

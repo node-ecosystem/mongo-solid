@@ -187,7 +187,6 @@ Other ways to run it:
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
 - Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)
-- Choosing the number of documents per page (it is 10)
 
 Upstream changes to evaluate:
 
