@@ -25,6 +25,34 @@ export interface Config {
     /** The path the application is mounted at: `/mongo-solid`. At the root by default. */
     baseUrl?: string
   }
+  /** Ask for the username and password of `basicAuth`, whatever `NODE_ENV` is. */
+  useBasicAuth?: boolean
+  basicAuth?: {
+    username?: string
+    password?: string
+  }
+  /** Sign the visitors in with an OpenID Connect provider, as set by `oidcAuth`. */
+  useOidcAuth?: boolean
+  oidcAuth?: {
+    /** URL of the provider, which serves its discovery document. */
+    issuerBaseURL?: string
+    /** The full public URL of the application. `<baseURL>/callback` is its redirect URI. */
+    baseURL?: string
+    clientID?: string
+    clientSecret?: string
+    /** How the client secret is sent. `client_secret_basic` by default. */
+    clientAuthMethod?: 'client_secret_basic' | 'client_secret_post'
+    /** At least 8 characters: signs the session cookie. */
+    secret?: string
+    /** End the session of the provider on logout too. `true` by default. */
+    idpLogout?: boolean
+    /** Parameters added to the authorization request. */
+    authorizationParams?: {
+      scope?: string
+      acr_values?: string
+      [name: string]: string | undefined
+    }
+  }
   options?: {
     /** Refuse every change. */
     readOnly?: boolean

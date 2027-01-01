@@ -116,7 +116,8 @@ export const ConfigDefault = {
 
   // set useBasicAuth to true if you want to authenticate mongo-express logins
   // this will be false unless ME_CONFIG_BASICAUTH_ENABLED is set to the true
-  useBasicAuth: getBoolean(getFileEnv('ME_CONFIG_BASICAUTH_ENABLED')),
+  // ME_CONFIG_BASICAUTH is its former name: ignoring it would leave an instance open
+  useBasicAuth: getBoolean(getFileEnv('ME_CONFIG_BASICAUTH_ENABLED') || getFileEnv('ME_CONFIG_BASICAUTH')),
 
   basicAuth: {
     username: getFileEnv('ME_CONFIG_BASICAUTH_USERNAME') || 'admin',
@@ -133,7 +134,10 @@ export const ConfigDefault = {
     secret: getFileEnv('ME_CONFIG_OIDCAUTH_SECRET'),
     idpLogout: true,
     authorizationParams: {
-      response_type: 'code'
+      response_type: 'code',
+      scope: getFileEnv('ME_CONFIG_OIDCAUTH_AUTHORIZATION_PARAMS_SCOPE') || 'openid profile email',
+      // Only sent when set
+      acr_values: getFileEnv('ME_CONFIG_OIDCAUTH_ACRVALUES')
     }
   },
 

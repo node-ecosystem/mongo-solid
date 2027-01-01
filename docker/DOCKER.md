@@ -28,7 +28,7 @@ The image sets these defaults, which `-e` overrides:
 Every other variable is described in [CONFIGURATION.md](../docs/CONFIGURATION.md).
 
 > [!WARNING]
-> The image asks for no password. Anyone who can reach the published port has full access to the databases. To ask for one, set `ME_CONFIG_AUTH_COOKIE_ENABLED=true` and `ME_CONFIG_AUTH_COOKIE_PASSWORD`, and read [Security](../README.md#security): the login only works over HTTPS or on `localhost`.
+> The image asks for no password. Anyone who can reach the published port has full access to the databases. To ask for one, enable one of the [authentications](../docs/CONFIGURATION.md#authentication), for example with `ME_CONFIG_BASICAUTH_ENABLED=true`, `ME_CONFIG_BASICAUTH_USERNAME` and `ME_CONFIG_BASICAUTH_PASSWORD`, and read [Security](../README.md#security).
 
 Admin access is on by default, so the user of the connection string must be allowed to list the databases. Otherwise set `ME_CONFIG_MONGODB_ENABLE_ADMIN=false` and name a database in the connection string.
 

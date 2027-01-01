@@ -13,7 +13,9 @@ export const getClientOptions = () => {
     readOnly,
     noDelete,
     noExport,
-    auth: { enabled: auth.enabled }
+    auth: { enabled: auth.enabled },
+    // For the link to sign out
+    useOidcAuth: config.useOidcAuth
   }
 }
 

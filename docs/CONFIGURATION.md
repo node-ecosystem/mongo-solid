@@ -45,15 +45,53 @@ TLS can also be set in the connection string itself.
 | `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions of documents, indexes, collections and databases. The server answers 403 and the interface hides the controls. |
 | `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. The export API itself stays available. |
 
-## Password
+## Authentication
+
+Three independent ways to keep visitors out. Each one that is enabled has to be passed. The static files of the interface, which hold no data, stay public.
+
+Basic and OpenID Connect authentication cover every page and API call, whatever `NODE_ENV` is, and refuse forms posted by other sites. The [password](#password) only applies in production.
+
+Each variable of this section also has a `_FILE` form, for example `ME_CONFIG_BASICAUTH_PASSWORD_FILE`: the path of a file whose first line is the value. It takes precedence and suits Docker secrets.
+
+### Basic authentication
+
+The browser asks for a username and a password, and sends them with every request: serve the application over HTTPS.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_BASICAUTH_ENABLED` | `false` | Ask for the username and the password. `ME_CONFIG_BASICAUTH`, their former name in mongo-express, works too. |
+| `ME_CONFIG_BASICAUTH_USERNAME` | `admin` | The username. |
+| `ME_CONFIG_BASICAUTH_PASSWORD` | `pass` | The password. The default is public: set your own. |
+
+### OpenID Connect
+
+Visitors sign in with a provider such as Keycloak, Auth0, Okta, Google or Microsoft Entra ID, with the authorization code flow and PKCE. At the provider, create a confidential client and register `<ME_CONFIG_OIDCAUTH_BASEURL>/callback` as its redirect URI.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_OIDCAUTH_ENABLED` | `false` | Sign the visitors in with the provider. |
+| `ME_CONFIG_OIDCAUTH_ISSUER` | | URL of the provider, which serves its discovery document below `/.well-known/`. |
+| `ME_CONFIG_OIDCAUTH_BASEURL` | | Full public URL of the application, the [base URL](#server) included: `https://example.com/mongo-solid`. |
+| `ME_CONFIG_OIDCAUTH_CLIENTID` | | Client ID. |
+| `ME_CONFIG_OIDCAUTH_CLIENTSECRET` | | Client secret. |
+| `ME_CONFIG_OIDCAUTH_SECRET` | | A random string of your own, at least 8 characters long, which signs the session cookie. |
+| `ME_CONFIG_OIDCAUTH_AUTHORIZATION_PARAMS_SCOPE` | `openid profile email` | Scopes to ask for, separated by spaces. |
+| `ME_CONFIG_OIDCAUTH_ACRVALUES` | | `acr_values` to send to the provider, to require a level of authentication. |
+
+- It needs `openid-client`, an optional dependency of the package. It is installed by default; after an installation which left optional dependencies out, such as `npm install --omit=optional`, add it with `npm install openid-client`.
+- **Nothing is let in while a required setting or that package is missing**: the `mongo-solid` command and the middleware refuse to start and name it.
+- **Every account the provider accepts for the client gets in.** Restrict them at the provider.
+- A sign-in lasts 24 hours, then the visitor is sent to the provider again. The session is kept in the cookie, not on the server, so changing `ME_CONFIG_OIDCAUTH_SECRET` signs everyone out.
+- **Sign out**, in the navigation bar, ends the session of Mongo Solid and then the one of the provider. Register `ME_CONFIG_OIDCAUTH_BASEURL` as a post-logout redirect URI if the provider asks for it.
+- Open the application at `ME_CONFIG_OIDCAUTH_BASEURL`: a sign-in started from another host name fails, as its cookie is not sent to the callback.
+
+### Password
 
 | Name | Default | Description |
 | - | - | - |
 | `ME_CONFIG_AUTH_COOKIE_ENABLED` | `false` | Ask for a password before showing anything. Only applied when `NODE_ENV` is `production`. |
 | `ME_CONFIG_AUTH_COOKIE_PASSWORD` | `mongo-solid-password` | The password. The default is public: set your own. |
 | `ME_CONFIG_AUTH_COOKIE_KEY` | `mongo-solid-key` | Name of the cookie that keeps the login. |
-
-Each of the three also has a `_FILE` form, for example `ME_CONFIG_AUTH_COOKIE_PASSWORD_FILE`: the path of a file whose first line is the value. It takes precedence and suits Docker secrets.
 
 The login cookie is `Secure`, so the password only works over HTTPS or on `localhost`. See [Security](../README.md#security) for what the password does and does not protect.
 
@@ -84,6 +122,15 @@ The default export of the package sets the application up to be mounted in anoth
 | `options.auth.enabled` | `ME_CONFIG_AUTH_COOKIE_ENABLED` | Ask for a password. |
 | `options.auth.authCookiePassword` | `ME_CONFIG_AUTH_COOKIE_PASSWORD` | The password. |
 | `options.auth.authCookieKey` | `ME_CONFIG_AUTH_COOKIE_KEY` | Name of the cookie that keeps the login. |
+| `useBasicAuth` | `ME_CONFIG_BASICAUTH_ENABLED` | [Basic authentication](#basic-authentication). |
+| `basicAuth.username`, `basicAuth.password` | `ME_CONFIG_BASICAUTH_USERNAME`, `ME_CONFIG_BASICAUTH_PASSWORD` | Its credentials. |
+| `useOidcAuth` | `ME_CONFIG_OIDCAUTH_ENABLED` | [OpenID Connect](#openid-connect) authentication. |
+| `oidcAuth.issuerBaseURL`, `oidcAuth.baseURL` | `ME_CONFIG_OIDCAUTH_ISSUER`, `ME_CONFIG_OIDCAUTH_BASEURL` | The provider, and the public URL of the application. |
+| `oidcAuth.clientID`, `oidcAuth.clientSecret` | `ME_CONFIG_OIDCAUTH_CLIENTID`, `ME_CONFIG_OIDCAUTH_CLIENTSECRET` | The client. |
+| `oidcAuth.secret` | `ME_CONFIG_OIDCAUTH_SECRET` | Signs the session cookie. |
+| `oidcAuth.authorizationParams` | `..._AUTHORIZATION_PARAMS_SCOPE`, `..._ACRVALUES` | Parameters added to the authorization request: `scope`, `acr_values`, or any other. |
+| `oidcAuth.clientAuthMethod` | | `client_secret_basic`, the default, or `client_secret_post`. |
+| `oidcAuth.idpLogout` | | `false` to keep the session of the provider on sign out. |
 
 `mongodb` can also be a list of connections: see [Several connections](#several-connections).
 
@@ -91,7 +138,7 @@ Before mounting it:
 
 - **It is set up once per process.** The server is a module with a single configuration, so a second call is refused.
 - **It does not change `NODE_ENV`.** The password is asked, and the CORS headers are sent, only when the application it is mounted in runs with `NODE_ENV=production`.
-- **It has no authentication of its own besides the password.** Put the one of the application in front of the path.
+- **It asks for no [authentication](#authentication) unless configured to.** Put the one of the application in front of the path, or enable Basic or OpenID Connect authentication.
 - **A body parser may run before it.** What `express.json()` has already read is handed over. Uploads are read by the middleware itself: a parser of `multipart/form-data` ahead of it breaks the imports.
 - **It answers everything below its path**, with its own page for what it does not know. Mounted without a path, with `app.use(middleware)`, it lets through the requests outside of `site.baseUrl`.
 
@@ -116,8 +163,6 @@ No environment variable declares a list, so the `mongo-solid` command only gets 
 
 These variables come from mongo-express. They are still read into the configuration, but nothing uses them: the features behind them are [not ported yet](../README.md#not-ported-yet).
 
-- `ME_CONFIG_BASICAUTH_ENABLED`, `ME_CONFIG_BASICAUTH_USERNAME`, `ME_CONFIG_BASICAUTH_PASSWORD`
-- `ME_CONFIG_OIDCAUTH_ENABLED`, `ME_CONFIG_OIDCAUTH_ISSUER`, `ME_CONFIG_OIDCAUTH_BASEURL`, `ME_CONFIG_OIDCAUTH_CLIENTID`, `ME_CONFIG_OIDCAUTH_CLIENTSECRET`, `ME_CONFIG_OIDCAUTH_SECRET`
 - `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_SITE_SESSIONSECRET`, `ME_CONFIG_REQUEST_SIZE`
 - `ME_CONFIG_SITE_SSL_ENABLED`, `ME_CONFIG_SITE_SSL_CRT_PATH`, `ME_CONFIG_SITE_SSL_KEY_PATH`
 - `ME_CONFIG_SITE_GRIDFS_ENABLED`, `ME_CONFIG_HEALTH_CHECK_PATH`, `VCAP_APP_HOST`

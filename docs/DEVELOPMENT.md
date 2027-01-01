@@ -43,7 +43,9 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `config.default.ts` | The configuration, read from the environment. |
 | `src/pages/` | The routes, by file name. `+data.ts` loads the data of a page on the server, `+Page.tsx` renders it. |
 | `src/components/` | The SolidJS components, one folder per page, and `common/` for the shared ones. |
-| `src/server/index.ts` | The Hono application: the API, then the pages. |
+| `src/server/index.ts` | The Hono application: the authentication, the API, then the pages. |
+| `src/server/auth.ts` | Basic authentication. |
+| `src/server/oidc.ts` | OpenID Connect authentication. |
 | `src/server/apiRoutes.ts` | `POST /api/<function>` and the login. |
 | `src/server/api/` | The API functions, one per file. |
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |
@@ -112,7 +114,7 @@ The workflow builds the application, publishes the package to npm and creates th
 
 ## Conventions
 
-- A package goes in `dependencies` only if the built server, `lib/middleware.mjs` or `bin/mongo-solid.mjs` imports it when running: those are installed along with the npm package. What Vite bundles goes in `devDependencies`.
+- A package goes in `dependencies` only if the built server, `lib/middleware.mjs` or `bin/mongo-solid.mjs` imports it when running: those are installed along with the npm package. What Vite bundles goes in `devDependencies`. A package which only an optional feature needs goes in `optionalDependencies`, and is loaded with `import()` when the feature is enabled, as `openid-client` is.
 - Never put `config` or `config.options` in the data of a page. That data is embedded in the HTML of every visitor, logged in or not, and the configuration holds the password. An option the interface needs is added to the list in `src/server/clientOptions.ts`.
 - Import the BSON classes from `mongodb`, not from `bson`. The `bson` dependency stays in `package.json` because the document parser requires it.
 - No semicolons, single quotes, no trailing commas: `yarn lint` enforces them.
