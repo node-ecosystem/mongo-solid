@@ -168,8 +168,8 @@ The default export of the package sets the application up to be mounted in anoth
 | `mongodb.allowDiskUse` | `ME_CONFIG_MONGODB_ALLOW_DISK_USE` | Let queries and aggregations use temporary files. |
 | `mongodb.awsDocumentDb` | `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | Avoid what Amazon DocumentDB does not support. |
 | `mongodb.connectionOptions` | The [TLS](#tls) variables | [Options of the MongoDB driver](https://www.mongodb.com/docs/drivers/node/current/connect/connection-options/), added to the default ones. |
-| `mongodb.oauth.issuer`, `mongodb.oauth.clientID`, `mongodb.oauth.clientSecret` | `ME_CONFIG_MONGODB_OAUTH_ISSUER`, `..._CLIENTID`, `..._CLIENTSECRET` | Log in to MongoDB with [OAuth](#oauth). |
-| `mongodb.oauth.tokenParams` | `..._OAUTH_SCOPE`, `..._OAUTH_AUDIENCE` | Parameters of the token request: `scope`, `audience`, or any other. |
+| `mongodb.oauth.issuer`, `mongodb.oauth.clientID`, `mongodb.oauth.clientSecret` | `ME_CONFIG_MONGODB_OAUTH_ISSUER`, `ME_CONFIG_MONGODB_OAUTH_CLIENTID`, `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET` | Log in to MongoDB with [OAuth](#oauth). |
+| `mongodb.oauth.tokenParams` | `ME_CONFIG_MONGODB_OAUTH_SCOPE`, `ME_CONFIG_MONGODB_OAUTH_AUDIENCE` | Parameters of the token request: `scope`, `audience`, or any other. |
 | `mongodb.oauth.clientAuthMethod` | | `client_secret_basic`, the default, or `client_secret_post`. |
 | `options.readOnly` | `ME_CONFIG_OPTIONS_READONLY` | Refuse every change. |
 | `options.noDelete` | `ME_CONFIG_OPTIONS_NO_DELETE` | Refuse deletions. |
@@ -186,7 +186,7 @@ The default export of the package sets the application up to be mounted in anoth
 | `oidcAuth.issuerBaseURL`, `oidcAuth.baseURL` | `ME_CONFIG_OIDCAUTH_ISSUER`, `ME_CONFIG_OIDCAUTH_BASEURL` | The provider, and the public URL of the application. |
 | `oidcAuth.clientID`, `oidcAuth.clientSecret` | `ME_CONFIG_OIDCAUTH_CLIENTID`, `ME_CONFIG_OIDCAUTH_CLIENTSECRET` | The client. |
 | `oidcAuth.secret` | `ME_CONFIG_OIDCAUTH_SECRET` | Signs the session cookie. |
-| `oidcAuth.authorizationParams` | `..._AUTHORIZATION_PARAMS_SCOPE`, `..._ACRVALUES` | Parameters added to the authorization request: `scope`, `acr_values`, or any other. |
+| `oidcAuth.authorizationParams` | `ME_CONFIG_OIDCAUTH_AUTHORIZATION_PARAMS_SCOPE`, `ME_CONFIG_OIDCAUTH_ACRVALUES` | Parameters added to the authorization request: `scope`, `acr_values`, or any other. |
 | `oidcAuth.clientAuthMethod` | | `client_secret_basic`, the default, or `client_secret_post`. |
 | `oidcAuth.idpLogout` | | `false` to keep the session of the provider on sign out. |
 
