@@ -9,10 +9,10 @@ import type { Context, MiddlewareHandler } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { html } from 'hono/html'
 import { sign, verify } from 'hono/jwt'
-import type * as OpenIdClient from 'openid-client'
 
 import { isOidcAuth } from './authStrategy'
 import config from './config'
+import { discoverProvider, isHttpUrl, loadOpenIdClient } from './openidClient'
 import { askToSignIn, getCookiePath, SESSION_SECONDS } from './session'
 
 const SESSION_COOKIE = 'mongo-solid-session'
@@ -24,11 +24,6 @@ const MAX_TOKEN_LENGTH = 3800
 
 type SignIn = { state: string, nonce: string, codeVerifier: string, returnTo: string }
 type Session = { sub: string, idToken?: string }
-
-const isHttpUrl = (value: string | undefined) => URL.canParse(value!) && ['http:', 'https:'].includes(new URL(value!).protocol)
-
-// An optional dependency of the package: only loaded when OpenID Connect is enabled
-const loadOpenIdClient = () => import('openid-client')
 
 // Why OpenID Connect cannot work as configured, if it is enabled
 export async function getOidcConfigError(load: () => Promise<unknown> = loadOpenIdClient): Promise<string | undefined> {
@@ -52,29 +47,9 @@ export async function getOidcConfigError(load: () => Promise<unknown> = loadOpen
   }
 }
 
-const providers = new Map<string, Promise<OpenIdClient.Configuration>>()
-
-async function discoverProvider() {
-  const openid = await loadOpenIdClient()
+const discoverOidcProvider = () => {
   const { issuerBaseURL, clientID, clientSecret, clientAuthMethod } = config.oidcAuth
-  const key = JSON.stringify([issuerBaseURL, clientID, clientSecret, clientAuthMethod])
-  let provider = providers.get(key)
-  if (!provider) {
-    const issuer = new URL(issuerBaseURL!)
-    const clientAuthentication = clientAuthMethod === 'client_secret_post'
-      ? openid.ClientSecretPost(clientSecret)
-      : openid.ClientSecretBasic(clientSecret)
-    provider = openid.discovery(issuer, clientID!, undefined, clientAuthentication,
-      issuer.protocol === 'http:' ? { execute: [openid.allowInsecureRequests] } : undefined)
-    providers.set(key, provider)
-  }
-  try {
-    return await provider
-  } catch (error) {
-    // Asked again by the next request if the provider could not be reached
-    providers.delete(key)
-    throw error
-  }
+  return discoverProvider(issuerBaseURL!, clientID!, clientSecret!, clientAuthMethod)
 }
 
 const getPublicUrl = () => config.oidcAuth.baseURL!.replace(/\/$/, '')
@@ -109,7 +84,7 @@ async function readCookie<T extends SignIn | Session>(c: Context, name: string, 
 // Remembers where the visitor was going, and returns the page of the provider to send them to
 async function startSignIn(c: Context, baseUrl: string, returnTo: string) {
   const openid = await loadOpenIdClient()
-  const provider = await discoverProvider()
+  const provider = await discoverOidcProvider()
   const signIn = {
     state: openid.randomState(),
     nonce: openid.randomNonce(),
@@ -146,7 +121,7 @@ async function completeSignIn(c: Context, baseUrl: string) {
     const callbackUrl = new URL(`${getPublicUrl()}/callback`)
     callbackUrl.search = new URL(c.req.url).search
     const openid = await loadOpenIdClient()
-    const tokens = await openid.authorizationCodeGrant(await discoverProvider(), callbackUrl, {
+    const tokens = await openid.authorizationCodeGrant(await discoverOidcProvider(), callbackUrl, {
       pkceCodeVerifier: signIn.codeVerifier,
       expectedState: signIn.state,
       expectedNonce: signIn.nonce,
@@ -172,7 +147,7 @@ async function signOut(c: Context, baseUrl: string) {
 
   if (config.oidcAuth.idpLogout) {
     const openid = await loadOpenIdClient()
-    const provider = await discoverProvider()
+    const provider = await discoverOidcProvider()
     if (provider.serverMetadata().end_session_endpoint) {
       return c.redirect(openid.buildEndSessionUrl(provider, {
         post_logout_redirect_uri: config.oidcAuth.baseURL!,

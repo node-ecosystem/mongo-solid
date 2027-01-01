@@ -76,6 +76,20 @@ export const ConfigDefault = {
       maxPoolSize: 4
     },
 
+    // Log in to MongoDB with an OAuth 2.0 access token (MONGODB-OIDC) instead of a password: Mongo
+    // Solid asks the authorization server for it with the client credentials grant
+    oauth: {
+      issuer: getFileEnv('ME_CONFIG_MONGODB_OAUTH_ISSUER'),
+      clientID: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTID'),
+      clientSecret: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET'),
+      clientAuthMethod: 'client_secret_basic',
+      // Parameters of the token request, only sent when set
+      tokenParams: {
+        scope: getFileEnv('ME_CONFIG_MONGODB_OAUTH_SCOPE'),
+        audience: getFileEnv('ME_CONFIG_MONGODB_OAUTH_AUDIENCE')
+      }
+    },
+
     // set allowDiskUse to true to remove the limit of 100 MB of RAM on each aggregation pipeline stage
     // https://www.mongodb.com/docs/v5.0/core/aggregation-pipeline-limits/#memory-restrictions
     allowDiskUse: getBoolean(process.env.ME_CONFIG_MONGODB_ALLOW_DISK_USE),

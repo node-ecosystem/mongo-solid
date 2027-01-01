@@ -1,6 +1,7 @@
 import { type Db, MongoClient } from 'mongodb'
 
 import config, { type MongoDb } from '@/server/config'
+import { getConnectionOptions, getMongoOAuthConfigError } from '@/server/mongoOAuth'
 
 /**
 * Global is used here to maintain a cached connection across hot reloads
@@ -86,13 +87,16 @@ export async function connectClient() {
     // return globalThis.mongo.mongoClient
   }
 
+  const oauthConfigError = await getMongoOAuthConfigError()
+  if (oauthConfigError) throw new Error(oauthConfigError)
+
   // database connections
   const connections = Array.isArray(config.mongodb) ? config.mongodb : [config.mongodb]
   const clients = await Promise.all(connections.map(async (connectionInfo: MongoDb, index: number) => {
-    const { connectionString, connectionName, admin, connectionOptions } = connectionInfo
+    const { connectionString, connectionName, admin } = connectionInfo
     if (!connectionString) throw new Error(`Missing connectionString for connection ${index}`)
     try {
-      const client = await MongoClient.connect(connectionString, connectionOptions)
+      const client = await MongoClient.connect(connectionString, getConnectionOptions(connectionInfo))
       const adminDb = admin ? client.db().admin() : null
       return {
         adminDb,

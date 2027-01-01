@@ -12,6 +12,8 @@ export async function startFakeIdp() {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   // What was asked for, by the code given in exchange
   const codes = new Map<string, URLSearchParams>()
+  // The requests of the client credentials grant
+  const tokenRequests: Record<string, string>[] = []
   let issuer = ''
 
   const server = createServer(async (req, res) => {
@@ -51,6 +53,11 @@ export async function startFakeIdp() {
       const request = codes.get(form.get('code')!)
       codes.delete(form.get('code')!)
       const credentials = Buffer.from(req.headers.authorization?.split(' ', 2)[1] ?? '', 'base64').toString()
+      if (form.get('grant_type') === 'client_credentials') {
+        if (decodeURIComponent(credentials) !== `${CLIENT_ID}:${CLIENT_SECRET}`) return json({ error: 'invalid_client' }, 401)
+        tokenRequests.push(Object.fromEntries(form))
+        return json({ access_token: `token-${tokenRequests.length}`, token_type: 'Bearer', expires_in: 300 })
+      }
       const challenge = createHash('sha256').update(form.get('code_verifier') ?? '').digest('base64url')
       if (
         !request
@@ -74,6 +81,7 @@ export async function startFakeIdp() {
 
   return {
     issuer,
+    tokenRequests,
     close: () => new Promise((resolve) => {
       server.close(resolve)
       server.closeAllConnections()

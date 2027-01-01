@@ -49,6 +49,8 @@ Dependencies are installed with Yarn Plug'n'Play, so there is no `node_modules` 
 | `src/server/formAuth.ts` | The sign-in form. |
 | `src/server/oidc.ts` | OpenID Connect authentication. |
 | `src/server/session.ts` | What the sign-in form and OpenID Connect share. |
+| `src/server/mongoOAuth.ts` | The OAuth login to MongoDB. |
+| `src/server/openidClient.ts` | What OpenID Connect and the OAuth login to MongoDB share. |
 | `src/server/apiRoutes.ts` | `POST /api/<function>`, the login and the download of a GridFS file. |
 | `src/server/api/` | The API functions, one per file. |
 | `src/server/db.ts` | The connections, and the lists of databases and collections. |

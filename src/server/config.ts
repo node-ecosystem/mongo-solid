@@ -6,7 +6,10 @@ export { ConfigDefault as default, type Config, type MongoDb } from '../../confi
 
 type DeepPartial<T> = T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T
 
-type CustomConnection = Omit<Partial<MongoDb>, 'connectionOptions'> & { connectionOptions?: MongoClientOptions }
+type CustomConnection = Omit<Partial<MongoDb>, 'connectionOptions' | 'oauth'> & {
+  connectionOptions?: MongoClientOptions
+  oauth?: DeepPartial<MongoDb['oauth']>
+}
 
 // What the middleware is given: any part of the configuration, with one connection or a list of them
 export type CustomConfig = Omit<DeepPartial<Config>, 'mongodb'> & { mongodb?: CustomConnection | CustomConnection[] }

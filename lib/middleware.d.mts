@@ -9,6 +9,21 @@ export interface Connection {
   connectionName?: string
   /** Options of the MongoDB driver. */
   connectionOptions?: MongoClientOptions
+  /** Log in to MongoDB with an OAuth 2.0 access token (`MONGODB-OIDC`) instead of a password. */
+  oauth?: {
+    /** URL of the authorization server, which serves its discovery document. */
+    issuer?: string
+    clientID?: string
+    clientSecret?: string
+    /** How the client secret is sent. `client_secret_basic` by default. */
+    clientAuthMethod?: 'client_secret_basic' | 'client_secret_post'
+    /** Parameters of the token request. */
+    tokenParams?: {
+      scope?: string
+      audience?: string
+      [name: string]: string | undefined
+    }
+  }
   /** List every database of the server and show statistics. */
   admin?: boolean
   /** Let queries and aggregations use temporary files. */

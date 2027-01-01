@@ -23,6 +23,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
 - Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
+- Logs in to MongoDB with a password or with an [OAuth access token](docs/CONFIGURATION.md#oauth)
 - Runs on its own, under a base URL, or mounted in an Express, Connect or Hono application
 - Works on small screens
 
@@ -63,6 +64,7 @@ Everything is configured with environment variables. The ones used most:
 | Name | Default | Description |
 | - | - | - |
 | `ME_CONFIG_MONGODB_URL` | | MongoDB [connection string](https://www.mongodb.com/docs/manual/reference/connection-string/). Required. |
+| `ME_CONFIG_MONGODB_OAUTH_ISSUER` | | Log in to MongoDB with an [OAuth](docs/CONFIGURATION.md#oauth) access token instead of a password, with `ME_CONFIG_MONGODB_OAUTH_CLIENTID` and `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET`. |
 | `ME_CONFIG_MONGODB_ENABLE_ADMIN` | `false` | List every database and show statistics. |
 | `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions and hide the controls for them. |

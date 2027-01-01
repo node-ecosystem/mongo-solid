@@ -11,11 +11,12 @@ import { csrf } from 'hono/csrf'
 import { getAuthStrategyError, isBasicAuth, isFormAuth, isOidcAuth } from './authStrategy'
 import config from './config'
 import { requireFormAuth } from './formAuth'
+import { getMongoOAuthConfigError } from './mongoOAuth'
 import { getOidcConfigError, requireOidcAuth } from './oidc'
 
-// Why the authentication cannot work as configured
+// Why the authentication, of the visitors or to MongoDB, cannot work as configured
 export async function getAuthConfigError(load?: () => Promise<unknown>) {
-  return getAuthStrategyError() ?? await getOidcConfigError(load)
+  return getAuthStrategyError() ?? await getOidcConfigError(load) ?? await getMongoOAuthConfigError(load)
 }
 
 // Never let a request through because of a strategy which cannot be followed

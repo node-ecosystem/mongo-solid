@@ -24,6 +24,35 @@ Booleans are `true` or `false`, in any case. Any other value counts as `false`.
 | `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | `false` | Avoid what Amazon DocumentDB does not support: disk use on `find`, and collection statistics. |
 | `VCAP_SERVICES` | | When set, the connection is read from the credentials of the `mongodb-2.4` service in this Cloud Foundry variable, and `ME_CONFIG_MONGODB_URL` is ignored. |
 
+### OAuth
+
+Mongo Solid can log in to MongoDB with an OAuth 2.0 access token instead of a password, through the [`MONGODB-OIDC`](https://www.mongodb.com/docs/manual/core/oidc/security-oidc/) mechanism. This needs MongoDB Atlas or Enterprise, 7.0 or later, set up to trust your authorization server (Keycloak, Okta, Auth0, Microsoft Entra ID...). The token is asked for with the client credentials grant.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_MONGODB_OAUTH_ISSUER` | | URL of the authorization server, which serves its discovery document below `/.well-known/`. |
+| `ME_CONFIG_MONGODB_OAUTH_CLIENTID` | | Client ID. |
+| `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET` | | Client secret. |
+| `ME_CONFIG_MONGODB_OAUTH_SCOPE` | | Scopes to ask for, separated by spaces. |
+| `ME_CONFIG_MONGODB_OAUTH_AUDIENCE` | | `audience` to send, for the servers which need it, such as Auth0. |
+
+```sh
+ME_CONFIG_MONGODB_URL=mongodb+srv://cluster0.example.mongodb.net/shop
+ME_CONFIG_MONGODB_SSL=true
+ME_CONFIG_MONGODB_OAUTH_ISSUER=https://login.example.com/realms/main
+ME_CONFIG_MONGODB_OAUTH_CLIENTID=mongo-solid
+ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET=...
+```
+
+- Setting the issuer, the client ID or the client secret enables it. The three are then required.
+- The connection string must hold **no username or password**, and no `authSource` other than `$external`.
+- Use TLS (`ME_CONFIG_MONGODB_SSL=true`): the token gives access to the database.
+- The access token must be a JWT with the issuer and the audience that MongoDB expects.
+- Every visitor reaches the database as this client, with its rights. It is separate from the [authentication](#authentication) of the visitors: enable that too.
+- Each variable also has a `_FILE` form, such as `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET_FILE`.
+- It needs `openid-client`, as [OpenID Connect](#openid-connect) does.
+- With the identity of an Azure, Google Cloud or Kubernetes workload, leave these variables unset: the driver gets the token itself, with `authMechanism=MONGODB-OIDC&authMechanismProperties=ENVIRONMENT:...` in the connection string.
+
 ### TLS
 
 | Name | Default | Description |
@@ -139,6 +168,9 @@ The default export of the package sets the application up to be mounted in anoth
 | `mongodb.allowDiskUse` | `ME_CONFIG_MONGODB_ALLOW_DISK_USE` | Let queries and aggregations use temporary files. |
 | `mongodb.awsDocumentDb` | `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | Avoid what Amazon DocumentDB does not support. |
 | `mongodb.connectionOptions` | The [TLS](#tls) variables | [Options of the MongoDB driver](https://www.mongodb.com/docs/drivers/node/current/connect/connection-options/), added to the default ones. |
+| `mongodb.oauth.issuer`, `mongodb.oauth.clientID`, `mongodb.oauth.clientSecret` | `ME_CONFIG_MONGODB_OAUTH_ISSUER`, `..._CLIENTID`, `..._CLIENTSECRET` | Log in to MongoDB with [OAuth](#oauth). |
+| `mongodb.oauth.tokenParams` | `..._OAUTH_SCOPE`, `..._OAUTH_AUDIENCE` | Parameters of the token request: `scope`, `audience`, or any other. |
+| `mongodb.oauth.clientAuthMethod` | | `client_secret_basic`, the default, or `client_secret_post`. |
 | `options.readOnly` | `ME_CONFIG_OPTIONS_READONLY` | Refuse every change. |
 | `options.noDelete` | `ME_CONFIG_OPTIONS_NO_DELETE` | Refuse deletions. |
 | `options.noExport` | `ME_CONFIG_OPTIONS_NO_EXPORT` | Hide the export buttons. |
