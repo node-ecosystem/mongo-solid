@@ -93,8 +93,8 @@ TLS can also be set in the connection string itself.
 
 | Name | Default | Description |
 | - | - | - |
-| `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change: creating, updating, importing, uploading, renaming, indexing, compacting and deleting. The server answers 403 and the interface hides the controls. |
-| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions of documents, indexes, collections, databases and GridFS files. The server answers 403 and the interface hides the controls. |
+| `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change: creating, updating, importing, uploading, renaming, indexing, compacting and deleting, as well as the `$out` and `$merge` stages of aggregations. The server answers 403 and the interface hides the controls. |
+| `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions of documents, indexes, collections, databases and GridFS files, as well as the `$out` aggregation stage, which replaces a collection. The server answers 403 and the interface hides the controls. |
 | `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. The export API itself stays available, and GridFS files can still be downloaded. |
 
 ## Authentication

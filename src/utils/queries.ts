@@ -1,5 +1,5 @@
 import { HTTPException } from 'hono/http-exception'
-import { Binary, ObjectId, type Sort, type SortDirection } from 'mongodb'
+import { Binary, BSON, ObjectId, type Sort, type SortDirection } from 'mongodb'
 
 import config from '@/server/config'
 import { type DatabaseLists, reachesHiddenDatabase } from '@/utils/hiddenDatabases'
@@ -128,8 +128,22 @@ export const getQuery = async (query: QueryParameter): Promise<MongoDocument | P
   return {}
 }
 
-const checkHiddenDatabases = (query: MongoDocument | Pipeline, lists: DatabaseLists) => {
-  if (reachesHiddenDatabase(query, lists)) {
+/**
+Refuses the pipeline which would write what the restrictions protect, or reach a hidden database.
+*/
+const checkPipeline = (query: MongoDocument | Pipeline, lists: DatabaseLists) => {
+  if (!Array.isArray(query)) return
+  // Checked as the server receives it: a Map, which the parser accepts, has no keys of its own
+  const stages: any[] = BSON.deserialize(BSON.serialize({ query })).query
+  const { readOnly, noDelete } = config.options
+  // $out replaces the collection it writes to: it deletes too
+  if (stages.some((stage) => (readOnly || noDelete) && stage?.$out !== undefined)) {
+    throw new HTTPException(403, { message: '$out is not allowed in read-only and no-delete modes' })
+  }
+  if (readOnly && stages.some((stage) => stage?.$merge !== undefined)) {
+    throw new HTTPException(403, { message: '$merge is not allowed in read-only mode' })
+  }
+  if (reachesHiddenDatabase(stages, lists)) {
     throw new HTTPException(403, { message: 'The pipeline reaches a database hidden by the whitelist or the blacklist' })
   }
 }
@@ -211,7 +225,7 @@ export const getItemsAndCount = async (
   lists: DatabaseLists = {}
 ) => {
   let query = await getQuery(queryParameters)
-  checkHiddenDatabases(query, lists)
+  checkPipeline(query, lists)
   if (queryParameters.aggregate === 'true' && query.constructor.name === 'Array') {
     if (query.length > 0) {
       const queryAggregate = getAggregatePipeline(query as Pipeline, queryOptions)
@@ -255,7 +269,7 @@ export const getExportCursor = async (
   lists: DatabaseLists = {}
 ): Promise<import('mongodb').AbstractCursor<MongoDocument>> => {
   const query = await getQuery(queryParameters)
-  checkHiddenDatabases(query, lists)
+  checkPipeline(query, lists)
   const { sort, projection } = await getQueryOptions(queryParameters)
   const isPipeline = queryParameters.aggregate === 'true' && Array.isArray(query)
   if (isPipeline && query.length > 0) {

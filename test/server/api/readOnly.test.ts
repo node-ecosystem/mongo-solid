@@ -9,10 +9,16 @@ import { type FakeCall, installFakeMongo, uninstallFakeMongo } from '../../helpe
 const DOCUMENT_ID = '4fb1299686a989240b000001'
 const target = { database: 'testdb', collection: 'test/items' }
 
+// An export runs its pipeline as written, so a stage of it can write
+const exportPipeline = (query: string) => api.collectionExport({ ...target, query: { aggregate: 'true', query } })
+
 type Handler = [name: string, operation: string, call: () => Promise<unknown>]
 
 // Each handler of the API that changes data, with the driver operation it ends in
 const deletes: Handler[] = [
+  ['collectionExport with $out', 'aggregate', () => exportPipeline('[{$out: "copy"}]')],
+  // A Map has no keys of its own, but reaches the server as the stage it holds
+  ['collectionExport with $out in a Map', 'aggregate', () => exportPipeline('[new Map([["$out", "copy"]])]')],
   ['documentDelete', 'deleteOne', () => api.documentDelete({ ...target, _id: DOCUMENT_ID, sub_type: undefined })],
   ['collectionDelete', 'drop', () => api.collectionDelete(target)],
   ['collectionDeleteIndex', 'dropIndex', () => api.collectionDeleteIndex({ ...target, indexName: 'testItem_1' })],
@@ -20,6 +26,7 @@ const deletes: Handler[] = [
 ]
 
 const writes: Handler[] = [
+  ['collectionExport with $merge', 'aggregate', () => exportPipeline('[{$merge: "copy"}]')],
   ['documentCreate', 'insertOne', () => api.documentCreate({ ...target, doc: '{added: true}' })],
   ['documentUpdate', 'replaceOne', () => api.documentUpdate({ ...target, _id: DOCUMENT_ID, sub_type: undefined, doc: '{updated: true}' })],
   ['collectionImport', 'insertMany', () => api.collectionImport({ ...target, file: new File(['[{"imported":true}]'], 'items.json', { type: 'application/json' }) })],
