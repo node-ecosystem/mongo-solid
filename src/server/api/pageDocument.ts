@@ -17,7 +17,8 @@ export default async function pageDocument(query: {
 
   const queryOptions = await getQueryOptions(query)
   const _collection = getDb(database).collection(collection)
-  const { count, items } = await getItemsAndCount(query, queryOptions, _collection, config)
+  const lists = globalThis.mongo.connections[database].info.info
+  const { count, items } = await getItemsAndCount(query, queryOptions, _collection, config, lists)
   const { columns, docs } = getColumnsAndSetDocs(items)
   return {
     count,
