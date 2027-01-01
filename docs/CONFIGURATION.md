@@ -99,7 +99,7 @@ TLS can also be set in the connection string itself.
 
 ## Authentication
 
-Ways to keep visitors out. Each one that is enabled has to be passed. The static files of the interface, which hold no data, stay public.
+Ways to keep visitors out. Each one that is enabled has to be passed. The static files of the interface, which hold no data, and the [health check](#health-check) stay public.
 
 Basic, sign-in form and OpenID Connect authentication cover every page and API call, whatever `NODE_ENV` is, and refuse forms posted by other sites. The [password](#password) only applies in production.
 
@@ -173,6 +173,20 @@ The login cookie is `Secure`, so the password only works over HTTPS or on `local
 | `ENTRY_NODE` | | `true` compresses the responses of the server started by the `mongo-solid` command. |
 | `ME_CONFIG_SITE_BASEURL` | `/` | Path the application is served under, for example `/mongo-solid`, when a reverse proxy forwards that path to it. Every page, API call and file is then below it, and the login cookie is kept to it. The slashes at its ends are optional. The development server always serves from the root. |
 
+## Health check
+
+For the probes of containers, orchestrators and load balancers.
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_HEALTH_CHECK_PATH` | `/status` | Path of the health check, below the [base URL](#server). |
+
+- It answers `200` with `{"status":"ok"}` once MongoDB has been reached, and `503` with `{"status":"error","error":"No MongoDB connection"}` until then. The reason is in the logs.
+- A check connects when nothing else has yet. With [several connections](#several-connections), all of them have to be reached.
+- It does not ping MongoDB once connected: a server lost afterwards is not detected.
+- While MongoDB cannot be reached, the answer takes as long as the driver tries, 30 seconds by default: `serverSelectionTimeoutMS` in the connection string shortens it.
+- No authentication is asked for, as probes have no credentials.
+
 ## Middleware
 
 The default export of the package sets the application up to be mounted in another one, as shown in the [README](../README.md#mounting-in-an-application). It takes a configuration, laid over the one read from the environment: what it leaves out keeps the value of its variable.
@@ -180,6 +194,7 @@ The default export of the package sets the application up to be mounted in anoth
 | Option | In place of | Description |
 | - | - | - |
 | `site.baseUrl` | `ME_CONFIG_SITE_BASEURL` | The path the application is mounted at. It has to be the same path. |
+| `healthCheck.path` | `ME_CONFIG_HEALTH_CHECK_PATH` | Path of the [health check](#health-check) below the base URL. |
 | `mongodb.connectionString` | `ME_CONFIG_MONGODB_URL` | MongoDB connection string. |
 | `mongodb.admin` | `ME_CONFIG_MONGODB_ENABLE_ADMIN` | List every database and show statistics. |
 | `mongodb.whitelist`, `mongodb.blacklist` | `ME_CONFIG_MONGODB_WHITELIST`, `ME_CONFIG_MONGODB_BLACKLIST` | Arrays of databases to [show, or to hide](#hiding-databases). |
@@ -241,5 +256,5 @@ These variables come from mongo-express. They are still read into the configurat
 
 - `ME_CONFIG_SITE_COOKIESECRET`, `ME_CONFIG_REQUEST_SIZE`
 - `ME_CONFIG_SITE_SSL_ENABLED`, `ME_CONFIG_SITE_SSL_CRT_PATH`, `ME_CONFIG_SITE_SSL_KEY_PATH`
-- `ME_CONFIG_HEALTH_CHECK_PATH`, `VCAP_APP_HOST`
+- `VCAP_APP_HOST`
 - `ME_CONFIG_OPTIONS_EDITORTHEME`, `ME_CONFIG_OPTIONS_PERSIST_EDIT_MODE`, `ME_CONFIG_OPTIONS_COLLAPSIBLE_JSON`, `ME_CONFIG_OPTIONS_CONFIRM_DELETE`, `ME_CONFIG_OPTIONS_FULLWIDTH_LAYOUT`

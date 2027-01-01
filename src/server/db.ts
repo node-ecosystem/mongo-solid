@@ -73,22 +73,13 @@ async function updateDatabases() {
   )
 }
 
-export async function connectClient() {
-  if (globalThis.mongo) {
-    await updateDatabases()
-    await Promise.all(
-      Object.values(globalThis.mongo.connections).map((connection) => updateCollections(connection))
-    )
-    return
-    // return globalThis.mongo.mongoClient
-  }
-
+async function openConnections() {
   const oauthConfigError = await getMongoOAuthConfigError()
   if (oauthConfigError) throw new Error(oauthConfigError)
 
   // database connections
   const connections = Array.isArray(config.mongodb) ? config.mongodb : [config.mongodb]
-  const clients = await Promise.all(connections.map(async (connectionInfo: MongoDb, index: number) => {
+  const results = await Promise.allSettled(connections.map(async (connectionInfo: MongoDb, index: number) => {
     const { connectionString, connectionName, admin } = connectionInfo
     if (!connectionString) throw new Error(`Missing connectionString for connection ${index}`)
     try {
@@ -105,6 +96,13 @@ export async function connectClient() {
       throw error
     }
   }))
+  const clients = results.filter((result) => result.status === 'fulfilled').map((result) => result.value)
+  const failure = results.find((result) => result.status === 'rejected')
+  if (failure) {
+    // The next attempt opens them all again
+    await Promise.all(clients.map(({ client }) => client.close()))
+    throw failure.reason
+  }
   const [client] = clients
   globalThis.mongo = {
     clients,
@@ -113,8 +111,31 @@ export async function connectClient() {
     mongoClient: client.client
   } as Mongo
   await updateDatabases()
+}
 
-  // return globalThis.mongo.mongoClient
+// The first connection while it is being made: the requests arriving meanwhile wait for it
+const pending: { connection?: Promise<void> } = {}
+
+async function openPendingConnections() {
+  try {
+    await openConnections()
+  } finally {
+    pending.connection = undefined
+  }
+}
+
+export async function connectClient() {
+  if (globalThis.mongo) {
+    await updateDatabases()
+    await Promise.all(
+      Object.values(globalThis.mongo.connections).map((connection) => updateCollections(connection))
+    )
+    return
+    // return globalThis.mongo.mongoClient
+  }
+
+  pending.connection ??= openPendingConnections()
+  await pending.connection
 }
 
 /**

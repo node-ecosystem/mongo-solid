@@ -46,6 +46,10 @@ export interface Config {
     /** Signs the sessions of the sign-in form. A random one by default. */
     sessionSecret?: string
   }
+  healthCheck?: {
+    /** Path of the health check below the base URL, answered without authentication. `/status` by default. */
+    path?: string
+  }
   /** `form` asks for the username and password of `basicAuth` on a sign-in page. */
   authStrategy?: 'basic' | 'form' | 'oidc'
   /** Ask for the username and password of `basicAuth`, whatever `NODE_ENV` is. */

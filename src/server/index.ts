@@ -8,6 +8,7 @@ import { renderPage } from 'vike-lite/server'
 import apiRoutes from './apiRoutes'
 import { authentication } from './auth'
 import config from './config'
+import { healthCheck } from './healthCheck'
 
 export { getAuthConfigError } from './auth'
 export { configure } from './config'
@@ -21,6 +22,9 @@ const app = new Hono().basePath(import.meta.env.BASE_URL)
 // app.use(logger())
 
 if (process.env.NODE_ENV === 'production') app.use(cors())
+
+// Ahead of the authentication, as probes have no credentials
+app.use(healthCheck(import.meta.env.BASE_URL))
 
 // Ahead of the API and of the pages. The static files are public, as they hold no data
 app.use(...authentication(import.meta.env.BASE_URL))

@@ -107,6 +107,21 @@ describe('connectClient', () => {
     assert.deepEqual(globalThis.mongo.collections.sales, ['a3', 'B1', 'b2', 'created'])
   })
 
+  // Else every retry would leave the clients of the reachable servers behind
+  it('closes the clients it opened when another connection fails', async () => {
+    const close = mock.fn(async () => {})
+    connect.mock.mockImplementation(async (connectionString: string) => {
+      if (connectionString.includes('down')) throw new Error('connect ECONNREFUSED')
+      return { ...fakeClient('sales', hosts.hosta), close }
+    })
+    mock.method(console, 'error', () => {})
+    setConnections([{ connectionString: 'mongodb://hosta/sales' }, { connectionString: 'mongodb://down/db' }])
+
+    await assert.rejects(connectClient, /ECONNREFUSED/)
+
+    assert.equal(close.mock.callCount(), 1)
+  })
+
   it('refuses a connection without a connection string', async () => {
     setConnections({ connectionString: undefined })
 

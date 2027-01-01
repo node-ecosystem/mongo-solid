@@ -22,6 +22,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - List, upload, download and delete the files of [GridFS buckets](docs/USAGE.md#gridfs), when enabled
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
+- [Health check](docs/CONFIGURATION.md#health-check) endpoint for containers and load balancers
 - [Hide databases](docs/CONFIGURATION.md#hiding-databases) with a whitelist or a blacklist
 - Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
 - Logs in to MongoDB with a password or with an [OAuth access token](docs/CONFIGURATION.md#oauth)
@@ -182,7 +183,6 @@ Other ways to run it:
 
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-- Health check endpoint
 - HTTPS termination by the application
 - Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)
 - Choosing the number of documents per page (it is 10)
