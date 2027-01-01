@@ -62,7 +62,7 @@
     "@solidjs/web": "^2.0.6",
     "@speed-highlight/core": "^2.2.6",
     "bson": "^7.4.0",
-    "hono": "^5.0.7",
+    "hono": "^5.0.8",
     "mongodb": "^7.10.1",
     "solid-js": "^2.0.6"
   },

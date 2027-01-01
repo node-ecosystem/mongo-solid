@@ -4138,10 +4138,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hono@npm:^5.0.7":
-  version: 5.0.7
-  resolution: "hono@npm:5.0.7"
-  checksum: 10c0/518301efc8e5bfa9164a11ebfa8d8159e8b0883c0f3be081604cd24517ebde2eacb9dc537d50bdca1c98cb3df08554d5eaef1361df5c66d102ae69061518ec77
+"hono@npm:^5.0.8":
+  version: 5.0.8
+  resolution: "hono@npm:5.0.8"
+  checksum: 10c0/983f5d9101ecee833088fdbf5daece2f6f19c192ab85df8efbcd5343be0cd52dc2813924a2c848f3021a2ccfa7ba57519a2d510144e648c5fc589c3975e191b6
   languageName: node
   linkType: hard
 
@@ -5070,7 +5070,7 @@ __metadata:
     eslint-plugin-solid: "npm:^0.20.1"
     eslint-plugin-tailwindcss: "npm:4.3.0"
     eslint-plugin-unicorn: "npm:^81.0.2"
-    hono: "npm:^5.0.7"
+    hono: "npm:^5.0.8"
     mongodb: "npm:^7.10.1"
     openid-client: "npm:6.9.1"
     solid-js: "npm:^2.0.6"
