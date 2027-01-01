@@ -22,6 +22,7 @@ Mongo Solid is a rewrite of [mongo-express](https://github.com/mongo-express/mon
 - List, upload, download and delete the files of [GridFS buckets](docs/USAGE.md#gridfs), when enabled
 - Server, database and collection statistics, when connected as an admin
 - Read-only, no-delete and no-export modes
+- [Hide databases](docs/CONFIGURATION.md#hiding-databases) with a whitelist or a blacklist
 - Optional [Basic, sign-in form or OpenID Connect authentication](docs/CONFIGURATION.md#authentication), or a single password in production
 - Logs in to MongoDB with a password or with an [OAuth access token](docs/CONFIGURATION.md#oauth)
 - Runs on its own, under a base URL, or mounted in an Express, Connect or Hono application
@@ -66,6 +67,7 @@ Everything is configured with environment variables. The ones used most:
 | `ME_CONFIG_MONGODB_URL` | | MongoDB [connection string](https://www.mongodb.com/docs/manual/reference/connection-string/). Required. |
 | `ME_CONFIG_MONGODB_OAUTH_ISSUER` | | Log in to MongoDB with an [OAuth](docs/CONFIGURATION.md#oauth) access token instead of a password, with `ME_CONFIG_MONGODB_OAUTH_CLIENTID` and `ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET`. |
 | `ME_CONFIG_MONGODB_ENABLE_ADMIN` | `false` | List every database and show statistics. |
+| `ME_CONFIG_MONGODB_WHITELIST`, `ME_CONFIG_MONGODB_BLACKLIST` | | Databases to [show, or to hide](docs/CONFIGURATION.md#hiding-databases), separated by commas. |
 | `ME_CONFIG_OPTIONS_READONLY` | `false` | Refuse every change and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_DELETE` | `false` | Refuse deletions and hide the controls for them. |
 | `ME_CONFIG_OPTIONS_NO_EXPORT` | `false` | Hide the export buttons. |
@@ -166,6 +168,7 @@ Other ways to run it:
 - **Its login needs HTTPS.** The cookie is marked `Secure`, so browsers only keep it over HTTPS or on `localhost`.
 - **Cross-origin requests are allowed in production.** The server answers with permissive CORS headers.
 - **Read-only and no-delete are enforced by the server**, not only hidden in the interface. No-export only hides the buttons.
+- **The whitelist and the blacklist are not access control.** Mongo Solid refuses requests for a hidden database, but its connection can still read it. Restrict the rights of the MongoDB user to keep data private.
 - **Documents and queries are parsed, not executed.** Only values and the BSON constructors are accepted; other JavaScript is rejected.
 
 ## Documentation
@@ -179,7 +182,6 @@ Other ways to run it:
 
 These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
 
-- Database whitelist and blacklist
 - Health check endpoint
 - HTTPS termination by the application
 - Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)

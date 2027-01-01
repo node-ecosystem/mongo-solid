@@ -40,6 +40,11 @@ function getBoolean(str: string | undefined, defaultValue = false) {
   return str ? str.toLowerCase() === 'true' : defaultValue
 }
 
+// A comma-separated list, empty when unset
+function getList(str: string | undefined) {
+  return str?.split(',').map((item) => item.trim()).filter(Boolean) ?? []
+}
+
 // Static load at runtime doesn't work with Vite because env var aren't loaded by default;
 export const ConfigDefault = {
   mongodb: {
@@ -103,10 +108,10 @@ export const ConfigDefault = {
     awsDocumentDb: getBoolean(process.env.ME_CONFIG_MONGODB_AWS_DOCUMENTDB, false),
 
     // whitelist: hide all databases except the ones in this list  (empty list for no whitelist)
-    whitelist: [],
+    whitelist: getList(getFileEnv('ME_CONFIG_MONGODB_WHITELIST')),
 
     // blacklist: hide databases listed in the blacklist (empty list for no blacklist)
-    blacklist: []
+    blacklist: getList(getFileEnv('ME_CONFIG_MONGODB_BLACKLIST'))
   },
 
   site: {

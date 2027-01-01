@@ -22,7 +22,7 @@ export const data = async (pageContext: PageContextServer<DataCollection>) => {
     _data.selectedCollection = collectionName
     if (document) return _data
     // Current Page
-    const { count, items } = await getItemsAndCount(search, queryOptions, collection, config)
+    const { count, items } = await getItemsAndCount(search, queryOptions, collection, config, mongo.connections[dbName].info.info)
     const { columns, docs } = getColumnsAndSetDocs(items)
     if (mongo.adminDb && !config.mongodb.awsDocumentDb) {
       const [stats, indexes] = await Promise.all([

@@ -26,6 +26,10 @@ export interface Connection {
   }
   /** List every database of the server and show statistics. */
   admin?: boolean
+  /** The only databases to show, by name. Every database when empty. */
+  whitelist?: string[]
+  /** Databases to hide, by name. */
+  blacklist?: string[]
   /** Let queries and aggregations use temporary files. */
   allowDiskUse?: boolean
   /** Avoid what Amazon DocumentDB does not support. */

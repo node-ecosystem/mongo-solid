@@ -1,6 +1,8 @@
+import { HTTPException } from 'hono/http-exception'
 import { Binary, ObjectId, type Sort, type SortDirection } from 'mongodb'
 
 import config from '@/server/config'
+import { type DatabaseLists, reachesHiddenDatabase } from '@/utils/hiddenDatabases'
 import toBSON from '@/utils/toBSON'
 
 type Projection = {
@@ -126,6 +128,12 @@ export const getQuery = async (query: QueryParameter): Promise<MongoDocument | P
   return {}
 }
 
+const checkHiddenDatabases = (query: MongoDocument | Pipeline, lists: DatabaseLists) => {
+  if (reachesHiddenDatabase(query, lists)) {
+    throw new HTTPException(403, { message: 'The pipeline reaches a database hidden by the whitelist or the blacklist' })
+  }
+}
+
 const getBaseAggregatePipeline = (pipeline: Pipeline, queryOptions: Pick<QueryOptions, 'sort' | 'projection'>): Pipeline => {
   const baseAggregatePipeline = [...pipeline]
   const { sort, projection } = queryOptions
@@ -199,9 +207,11 @@ export const getItemsAndCount = async (
   queryParameters: QueryParameter,
   queryOptions: QueryOptions,
   collection: import('mongodb').Collection<MongoDocument>,
-  config: Config
+  config: Config,
+  lists: DatabaseLists = {}
 ) => {
   let query = await getQuery(queryParameters)
+  checkHiddenDatabases(query, lists)
   if (queryParameters.aggregate === 'true' && query.constructor.name === 'Array') {
     if (query.length > 0) {
       const queryAggregate = getAggregatePipeline(query as Pipeline, queryOptions)
@@ -241,9 +251,11 @@ the page, without its paging.
 */
 export const getExportCursor = async (
   queryParameters: QueryParameter,
-  collection: import('mongodb').Collection<MongoDocument>
+  collection: import('mongodb').Collection<MongoDocument>,
+  lists: DatabaseLists = {}
 ): Promise<import('mongodb').AbstractCursor<MongoDocument>> => {
   const query = await getQuery(queryParameters)
+  checkHiddenDatabases(query, lists)
   const { sort, projection } = await getQueryOptions(queryParameters)
   const isPipeline = queryParameters.aggregate === 'true' && Array.isArray(query)
   if (isPipeline && query.length > 0) {

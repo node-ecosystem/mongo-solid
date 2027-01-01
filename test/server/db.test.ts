@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { MongoClient } from 'mongodb'
 
 import config from '@/server/config'
-import { connectClient } from '@/server/db'
+import { connectClient, getDb } from '@/server/db'
 
 type Databases = { [database: string]: string[] }
 
@@ -72,6 +72,28 @@ describe('connectClient', () => {
 
     assert.deepEqual(globalThis.mongo.databases, ['connection1_orders', 'primary_sales'])
     assert.deepEqual(globalThis.mongo.collections.connection1_orders, ['items'])
+  })
+
+  // The lists are those of each connection, and name databases without the prefix
+  it('hides the databases left out by the whitelist or named by the blacklist', async () => {
+    setConnections([
+      { connectionString: 'mongodb://hosta/sales', connectionName: 'a', admin: true, whitelist: ['sales'] },
+      { connectionString: 'mongodb://hostb/orders', connectionName: 'b', blacklist: ['orders'] }
+    ])
+
+    await connectClient()
+
+    assert.deepEqual(globalThis.mongo.databases, ['a_sales'])
+  })
+
+  // A database about to be created is not listed, and neither is a hidden one
+  it('does not open a hidden database by its name', async () => {
+    setConnections({ connectionString: 'mongodb://hosta/sales', admin: true, blacklist: ['archive'] })
+
+    await connectClient()
+
+    assert.throws(() => getDb('archive'), { status: 403 })
+    assert.equal(getDb('created').databaseName, 'created')
   })
 
   it('connects once, then only refreshes the databases and collections', async () => {

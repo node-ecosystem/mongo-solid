@@ -1,7 +1,9 @@
+import { HTTPException } from 'hono/http-exception'
 import { type Db, MongoClient } from 'mongodb'
 
 import config, { type MongoDb } from '@/server/config'
 import { getConnectionOptions, getMongoOAuthConfigError } from '@/server/mongoOAuth'
+import { isHiddenDatabase } from '@/utils/hiddenDatabases'
 
 /**
 * Global is used here to maintain a cached connection across hot reloads
@@ -52,15 +54,7 @@ async function updateDatabases() {
         const allDbs = await clientInfo.adminDb.listDatabases()
         for (const database of allDbs.databases) {
           const dbName = database.name
-          if (dbName) {
-            // TODO
-            // if (clientInfo.info.whitelist.length > 0 && !clientInfo.info.whitelist.includes(dbName)) {
-            //   continue
-            // }
-
-            // if (clientInfo.info.blacklist.length > 0 && clientInfo.info.blacklist.includes(dbName)) {
-            //   continue
-            // }
+          if (dbName && !isHiddenDatabase(clientInfo.info, dbName)) {
             const connection = addConnection(clientInfo, clientInfo.client.db(dbName), dbName)
 
             await updateCollections(connection)
@@ -69,8 +63,10 @@ async function updateDatabases() {
       } else {
         const dbConnection = clientInfo.client.db()
         const dbName = dbConnection.databaseName
-        const connection = addConnection(clientInfo, dbConnection, dbName)
-        await updateCollections(connection)
+        if (!isHiddenDatabase(clientInfo.info, dbName)) {
+          const connection = addConnection(clientInfo, dbConnection, dbName)
+          await updateCollections(connection)
+        }
       }
       globalThis.mongo.databases = getDatabases()
     })
@@ -125,8 +121,13 @@ export async function connectClient() {
 Returns the database listed under this name. With several connections the name carries the
 prefix of its connection and the database may be on any of the clients, so it cannot be
 opened from the main client. A name that is not listed, such as a database about to be
-created, goes to the main client.
+created, goes to the main client, unless the whitelist or the blacklist of that one hides it.
 */
 export function getDb(database: string): Db {
-  return globalThis.mongo.connections[database]?.db ?? globalThis.mongo.mongoClient.db(database)
+  const listed = globalThis.mongo.connections[database]?.db
+  if (listed) return listed
+  if (isHiddenDatabase(globalThis.mongo.clients[0].info, database)) {
+    throw new HTTPException(403, { message: `Database "${database}" is hidden by the whitelist or the blacklist` })
+  }
+  return globalThis.mongo.mongoClient.db(database)
 }

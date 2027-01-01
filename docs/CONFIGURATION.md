@@ -24,6 +24,23 @@ Booleans are `true` or `false`, in any case. Any other value counts as `false`.
 | `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | `false` | Avoid what Amazon DocumentDB does not support: disk use on `find`, and collection statistics. |
 | `VCAP_SERVICES` | | When set, the connection is read from the credentials of the `mongodb-2.4` service in this Cloud Foundry variable, and `ME_CONFIG_MONGODB_URL` is ignored. |
 
+### Hiding databases
+
+| Name | Default | Description |
+| - | - | - |
+| `ME_CONFIG_MONGODB_WHITELIST` | | The only databases to show, separated by commas. Every database when empty. |
+| `ME_CONFIG_MONGODB_BLACKLIST` | | Databases to hide, separated by commas. It also applies to those of the whitelist. |
+
+```sh
+ME_CONFIG_MONGODB_BLACKLIST=admin,config,local
+```
+
+- Names are matched exactly, case included.
+- A hidden database is not listed, and the server refuses to open, create or delete it, as well as the aggregation stages which name it, such as `$out` and `$merge`.
+- They also apply without admin access, to the database of the connection string.
+- This is not access control: the connection keeps its rights. To keep data private, restrict the [roles](https://www.mongodb.com/docs/manual/core/authorization/) of the MongoDB user.
+- Each variable also has a `_FILE` form, such as `ME_CONFIG_MONGODB_BLACKLIST_FILE`.
+
 ### OAuth
 
 Mongo Solid can log in to MongoDB with an OAuth 2.0 access token instead of a password, through the [`MONGODB-OIDC`](https://www.mongodb.com/docs/manual/core/oidc/security-oidc/) mechanism. This needs MongoDB Atlas or Enterprise, 7.0 or later, set up to trust your authorization server (Keycloak, Okta, Auth0, Microsoft Entra ID...). The token is asked for with the client credentials grant.
@@ -165,6 +182,7 @@ The default export of the package sets the application up to be mounted in anoth
 | `site.baseUrl` | `ME_CONFIG_SITE_BASEURL` | The path the application is mounted at. It has to be the same path. |
 | `mongodb.connectionString` | `ME_CONFIG_MONGODB_URL` | MongoDB connection string. |
 | `mongodb.admin` | `ME_CONFIG_MONGODB_ENABLE_ADMIN` | List every database and show statistics. |
+| `mongodb.whitelist`, `mongodb.blacklist` | `ME_CONFIG_MONGODB_WHITELIST`, `ME_CONFIG_MONGODB_BLACKLIST` | Arrays of databases to [show, or to hide](#hiding-databases). |
 | `mongodb.allowDiskUse` | `ME_CONFIG_MONGODB_ALLOW_DISK_USE` | Let queries and aggregations use temporary files. |
 | `mongodb.awsDocumentDb` | `ME_CONFIG_MONGODB_AWS_DOCUMENTDB` | Avoid what Amazon DocumentDB does not support. |
 | `mongodb.connectionOptions` | The [TLS](#tls) variables | [Options of the MongoDB driver](https://www.mongodb.com/docs/drivers/node/current/connect/connection-options/), added to the default ones. |
@@ -202,7 +220,7 @@ Before mounting it:
 
 ## Several connections
 
-The server can hold several connections at once: `mongodb` may be a list of connections instead of a single one, each with an optional `connectionName`. Databases are then listed as `<connectionName>_<database>`.
+The server can hold several connections at once: `mongodb` may be a list of connections instead of a single one, each with an optional `connectionName`. Databases are then listed as `<connectionName>_<database>`. Each connection has its own [`whitelist` and `blacklist`](#hiding-databases), which name databases without that prefix.
 
 The [middleware](#middleware) takes such a list. Each connection is used as given, without the values of the environment:
 
