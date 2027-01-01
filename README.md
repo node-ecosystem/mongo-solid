@@ -184,10 +184,6 @@ Other ways to run it:
 
 ## Not ported yet
 
-These mongo-express features are not available. Their `ME_CONFIG_*` variables are accepted and ignored:
-
-- Declaring several connections with environment variables (the [middleware](docs/CONFIGURATION.md#middleware) takes a list of them)
-
 Upstream changes to evaluate:
 
 - [mongo-express#1809](https://github.com/mongo-express/mongo-express/pull/1809)

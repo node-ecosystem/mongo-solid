@@ -286,7 +286,15 @@ await mongoSolid({
 })
 ```
 
-No environment variable declares a list, so the `mongo-solid` command only gets one by editing `mongodb` in [config.default.ts](../config.default.ts) and running a build of the sources.
+No environment variable lists the connections in mongo-express; in Mongo Solid, `ME_CONFIG_MONGODB_CONNECTIONS` (or `ME_CONFIG_MONGODB_CONNECTIONS_FILE`, which reads the whole file) accepts a JSON array with the same shape:
+
+```sh
+ME_CONFIG_MONGODB_CONNECTIONS='[{"connectionName":"local","connectionString":"mongodb://localhost:27017","admin":true},{"connectionName":"staging","connectionString":"mongodb://staging.example.com:27017/shop","blacklist":["admin"]}]'
+```
+
+- When set, it replaces `ME_CONFIG_MONGODB_URL` and the other single-connection variables: each entry is used as given.
+- Every entry must be an object with a non-empty `connectionString`. Invalid JSON, an empty array, or a missing `connectionString` throws at startup.
+- Passing `mongodb` to the [middleware](#middleware) overrides `ME_CONFIG_MONGODB_CONNECTIONS`.
 
 ## Accepted but ignored
 

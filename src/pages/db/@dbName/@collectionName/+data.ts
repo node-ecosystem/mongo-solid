@@ -24,7 +24,7 @@ export const data = async (pageContext: PageContextServer<DataCollection>) => {
     // Current Page
     const { count, items } = await getItemsAndCount(search, queryOptions, collection, config, mongo.connections[dbName].info.info)
     const { columns, docs } = getColumnsAndSetDocs(items)
-    if (mongo.adminDb && !config.mongodb.awsDocumentDb) {
+    if (mongo.adminDb && !mongo.connections[dbName].info.info.awsDocumentDb) {
       const [stats, indexes] = await Promise.all([
         collection.aggregate<CollStats>([{ $collStats: { storageStats: {} } }]).next(),
         collection.indexes()

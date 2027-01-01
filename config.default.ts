@@ -53,74 +53,117 @@ function getPositiveInteger(str: string | undefined, defaultValue: number) {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : defaultValue
 }
 
+function getConnections(base: typeof defaultConnection): typeof defaultConnection {
+  const fileVar = process.env.ME_CONFIG_MONGODB_CONNECTIONS_FILE
+  const raw = fileVar ? getFile(fileVar)?.toString() : process.env.ME_CONFIG_MONGODB_CONNECTIONS
+  if (!raw?.trim()) return base
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch (error) {
+    throw new Error(`Invalid JSON in ME_CONFIG_MONGODB_CONNECTIONS: ${(error as Error).message}`, { cause: error })
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('ME_CONFIG_MONGODB_CONNECTIONS must be a non-empty JSON array of connections')
+  }
+  const connections = parsed.map((entry, index) => {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      throw new Error(`Invalid connection at index ${index} in ME_CONFIG_MONGODB_CONNECTIONS`)
+    }
+    const connection = entry as Record<string, unknown>
+    if (typeof connection.connectionString !== 'string' || !connection.connectionString) {
+      throw new Error(`Missing connectionString for connection ${index} in ME_CONFIG_MONGODB_CONNECTIONS`)
+    }
+    return {
+      connectionString: connection.connectionString,
+      ...(typeof connection.connectionName === 'string' && { connectionName: connection.connectionName }),
+      connectionOptions: typeof connection.connectionOptions === 'object' && connection.connectionOptions !== null && !Array.isArray(connection.connectionOptions)
+        ? connection.connectionOptions
+        : { maxPoolSize: 4 },
+      oauth: typeof connection.oauth === 'object' && connection.oauth !== null && !Array.isArray(connection.oauth)
+        ? connection.oauth
+        : {},
+      allowDiskUse: Boolean(connection.allowDiskUse),
+      admin: Boolean(connection.admin),
+      awsDocumentDb: Boolean(connection.awsDocumentDb),
+      whitelist: Array.isArray(connection.whitelist) ? connection.whitelist : [],
+      blacklist: Array.isArray(connection.blacklist) ? connection.blacklist : []
+    }
+  })
+  return connections as unknown as typeof defaultConnection
+}
+
+const defaultConnection = {
+  // As recommended, a connection String is used instead of the individual params
+  // More info here: https://docs.mongodb.com/manual/reference/connection-string
+  // Setting the connection string will only give access to that database
+  // to see more databases you need to set mongodb.admin to true
+  // If a connection string options such as server/port/etc are ignored
+  connectionString: process.env.VCAP_SERVICES ? getBlueMixConfig()! : process.env.ME_CONFIG_MONGODB_URL!,
+
+  /**
+  @type {import('mongodb').MongoClientOptions}
+  */
+  connectionOptions: {
+    // tls: connect to the server using secure SSL
+    tls: getBoolean(process.env.ME_CONFIG_MONGODB_SSL),
+
+    // tlsAllowInvalidCertificates: validate mongod server certificate against CA
+    tlsAllowInvalidCertificates: getBoolean(process.env.ME_CONFIG_MONGODB_TLS_ALLOW_CERTS, true),
+
+    // tlsCAFile: single PEM file on disk
+    tlsCAFile: process.env.ME_CONFIG_MONGODB_TLS_CA_FILE,
+
+    // tlsCertificateKeyFile: client cert+key PEM file on disk
+    tlsCertificateKeyFile: process.env.ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE,
+
+    // tlsCertificateKeyFilePassword: password for the client key PEM
+    tlsCertificateKeyFilePassword: process.env.ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE_PASSWORD,
+
+    // tlsCRLFile: certificate revocation list, so revoked server certs are rejected
+    tlsCRLFile: process.env.ME_CONFIG_MONGODB_TLS_CRL_FILE,
+
+    // maxPoolSize: size of connection pool (number of connections to use)
+    maxPoolSize: 4
+  },
+
+  // Log in to MongoDB with an OAuth 2.0 access token (MONGODB-OIDC) instead of a password: Mongo
+  // Solid asks the authorization server for it with the client credentials grant
+  oauth: {
+    issuer: getFileEnv('ME_CONFIG_MONGODB_OAUTH_ISSUER'),
+    clientID: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTID'),
+    clientSecret: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET'),
+    clientAuthMethod: 'client_secret_basic',
+    // Parameters of the token request, only sent when set
+    tokenParams: {
+      scope: getFileEnv('ME_CONFIG_MONGODB_OAUTH_SCOPE'),
+      audience: getFileEnv('ME_CONFIG_MONGODB_OAUTH_AUDIENCE')
+    }
+  },
+
+  // set allowDiskUse to true to remove the limit of 100 MB of RAM on each aggregation pipeline stage
+  // https://www.mongodb.com/docs/v5.0/core/aggregation-pipeline-limits/#memory-restrictions
+  allowDiskUse: getBoolean(process.env.ME_CONFIG_MONGODB_ALLOW_DISK_USE),
+
+  // set admin to true if you want to turn on admin features
+  // if admin is true, the auth list below will be ignored
+  // if admin is true, you will need to enter an admin username/password below (if it is needed)
+  admin: getBoolean(process.env.ME_CONFIG_MONGODB_ENABLE_ADMIN),
+
+  // This flag enhance AWS DocumentDB compatibility
+  awsDocumentDb: getBoolean(process.env.ME_CONFIG_MONGODB_AWS_DOCUMENTDB, false),
+
+  // whitelist: hide all databases except the ones in this list  (empty list for no whitelist)
+  whitelist: getList(getFileEnv('ME_CONFIG_MONGODB_WHITELIST')),
+
+  // blacklist: hide databases listed in the blacklist (empty list for no blacklist)
+  blacklist: getList(getFileEnv('ME_CONFIG_MONGODB_BLACKLIST'))
+}
+
 // Static load at runtime doesn't work with Vite because env var aren't loaded by default;
 export const ConfigDefault = {
-  mongodb: {
-    // As recommended, a connection String is used instead of the individual params
-    // More info here: https://docs.mongodb.com/manual/reference/connection-string
-    // Setting the connection string will only give access to that database
-    // to see more databases you need to set mongodb.admin to true
-    // If a connection string options such as server/port/etc are ignored
-    connectionString: process.env.VCAP_SERVICES ? getBlueMixConfig()! : process.env.ME_CONFIG_MONGODB_URL!,
-
-    /**
-    @type {import('mongodb').MongoClientOptions}
-    */
-    connectionOptions: {
-      // tls: connect to the server using secure SSL
-      tls: getBoolean(process.env.ME_CONFIG_MONGODB_SSL),
-
-      // tlsAllowInvalidCertificates: validate mongod server certificate against CA
-      tlsAllowInvalidCertificates: getBoolean(process.env.ME_CONFIG_MONGODB_TLS_ALLOW_CERTS, true),
-
-      // tlsCAFile: single PEM file on disk
-      tlsCAFile: process.env.ME_CONFIG_MONGODB_TLS_CA_FILE,
-
-      // tlsCertificateKeyFile: client cert+key PEM file on disk
-      tlsCertificateKeyFile: process.env.ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE,
-
-      // tlsCertificateKeyFilePassword: password for the client key PEM
-      tlsCertificateKeyFilePassword: process.env.ME_CONFIG_MONGODB_TLS_CERT_KEY_FILE_PASSWORD,
-
-      // tlsCRLFile: certificate revocation list, so revoked server certs are rejected
-      tlsCRLFile: process.env.ME_CONFIG_MONGODB_TLS_CRL_FILE,
-
-      // maxPoolSize: size of connection pool (number of connections to use)
-      maxPoolSize: 4
-    },
-
-    // Log in to MongoDB with an OAuth 2.0 access token (MONGODB-OIDC) instead of a password: Mongo
-    // Solid asks the authorization server for it with the client credentials grant
-    oauth: {
-      issuer: getFileEnv('ME_CONFIG_MONGODB_OAUTH_ISSUER'),
-      clientID: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTID'),
-      clientSecret: getFileEnv('ME_CONFIG_MONGODB_OAUTH_CLIENTSECRET'),
-      clientAuthMethod: 'client_secret_basic',
-      // Parameters of the token request, only sent when set
-      tokenParams: {
-        scope: getFileEnv('ME_CONFIG_MONGODB_OAUTH_SCOPE'),
-        audience: getFileEnv('ME_CONFIG_MONGODB_OAUTH_AUDIENCE')
-      }
-    },
-
-    // set allowDiskUse to true to remove the limit of 100 MB of RAM on each aggregation pipeline stage
-    // https://www.mongodb.com/docs/v5.0/core/aggregation-pipeline-limits/#memory-restrictions
-    allowDiskUse: getBoolean(process.env.ME_CONFIG_MONGODB_ALLOW_DISK_USE),
-
-    // set admin to true if you want to turn on admin features
-    // if admin is true, the auth list below will be ignored
-    // if admin is true, you will need to enter an admin username/password below (if it is needed)
-    admin: getBoolean(process.env.ME_CONFIG_MONGODB_ENABLE_ADMIN),
-
-    // This flag enhance AWS DocumentDB compatibility
-    awsDocumentDb: getBoolean(process.env.ME_CONFIG_MONGODB_AWS_DOCUMENTDB, false),
-
-    // whitelist: hide all databases except the ones in this list  (empty list for no whitelist)
-    whitelist: getList(getFileEnv('ME_CONFIG_MONGODB_WHITELIST')),
-
-    // blacklist: hide databases listed in the blacklist (empty list for no blacklist)
-    blacklist: getList(getFileEnv('ME_CONFIG_MONGODB_BLACKLIST'))
-  },
+  mongodb: getConnections(defaultConnection),
 
   site: {
     // baseUrl: the URL that mongo express will be located at - Remember to add the forward slash at the start and end!
@@ -246,6 +289,6 @@ export const ConfigDefault = {
 export const IS_PRODUCTION = process.env.NODE_ENV === 'production'
 
 export type Config = typeof ConfigDefault
-export type MongoDb = Config['mongodb'] & {
+export type MongoDb = typeof defaultConnection & {
   connectionName?: string
 }
