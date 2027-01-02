@@ -111,7 +111,7 @@ Basic, sign-in form and OpenID Connect authentication cover every page and API c
 
 | Name | Default | Description |
 | - | - | - |
-| `ME_CONFIG_AUTH_STRATEGY` | | `basic`, `form` or `oidc`, to enable [Basic authentication](#basic-authentication), the [sign-in form](#sign-in-form) or [OpenID Connect](#openid-connect). `form` takes the place of Basic authentication, and cannot be combined with OpenID Connect. Left unset, the `..._ENABLED` variables decide. **Nothing is let in with any other value.** |
+| `ME_CONFIG_AUTH_STRATEGY` | | `basic`, `form` or `oidc`, to enable [Basic authentication](#basic-authentication), the [sign-in form](#sign-in-form) or [OpenID Connect](#openid-connect). `form` takes the place of Basic authentication, and cannot be combined with OpenID Connect. Left unset, the `*_ENABLED` variables decide. **Nothing is let in with any other value.** |
 
 Each variable of this section also has a `_FILE` form, for example `ME_CONFIG_BASICAUTH_PASSWORD_FILE`: the path of a file whose first line is the value. It takes precedence and suits Docker secrets.
 
